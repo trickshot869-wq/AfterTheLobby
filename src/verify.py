@@ -88,7 +88,7 @@ def draft_and_verify_with_gemini(
     brand_handle: str = "@afterthelobbygg",
 ) -> VerifiedDraft:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash"
 
     if not api_key:
         credit = f"Clip via {candidate.creator}"
