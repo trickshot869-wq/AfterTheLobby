@@ -30,7 +30,8 @@ def _upload_cloudinary(file_path: Path, resource_type: str = "video") -> str:
             files={"file": fh},
             timeout=120,
         )
-    resp.raise_for_status()
+    if not resp.ok:
+        raise RuntimeError(f"Cloudinary {resp.status_code}: {resp.text}")
     return resp.json()["secure_url"]
 
 
