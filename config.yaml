@@ -10,8 +10,8 @@ publishing:
   # Buffer free plan allows 10 rolling queued posts per channel
   max_posts_per_run_x: 3
   max_posts_per_run_ig: 1
-  min_clip_views: 500
-  lookback_hours: 6
+  min_clip_views: 150
+  lookback_hours: 24
 
 games:
   counter_strike:
