@@ -120,29 +120,31 @@ Recent PandaScore Matches:
 Recent Liquipedia Wiki Pages:
 {json.dumps(wiki_titles[:10], indent=2)}
 """
-    fallback_models = [model, "gemini-3.6-flash", "gemini-3.5-flash-lite"]
+    fallback_models = [model, "gemini-3.5-flash-lite", "gemini-3.6-flash"]
     resp = None
+    last_err = None
     for m in dict.fromkeys(fallback_models):
-        resp = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
-            params={"key": api_key},
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.3},
-            },
-            timeout=30,
-        )
-        if resp.status_code in (429, 500, 503):
+        try:
+            resp = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                params={"key": api_key},
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0.3},
+                },
+                timeout=60,
+            )
+            if resp.status_code in (429, 500, 503):
+                time.sleep(2)
+                continue
+            resp.raise_for_status()
+            break
+        except requests.exceptions.RequestException as exc:
+            last_err = exc
             time.sleep(2)
             continue
-        if not resp.ok:
-            print("Cloudinary error:", resp.status_code, resp.text)
-        resp.raise_for_status()
-        break
     else:
-        if not resp.ok:
-            print("Cloudinary error:", resp.status_code, resp.text)
-        resp.raise_for_status()
+        raise RuntimeError(f"All Gemini fallback models failed: {last_err}")
 
     raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
     parsed = json.loads(raw_text)
