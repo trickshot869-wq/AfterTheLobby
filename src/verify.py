@@ -135,9 +135,13 @@ Recent Liquipedia Wiki Pages:
         if resp.status_code in (429, 500, 503):
             time.sleep(2)
             continue
+        if not resp.ok:
+            print("Cloudinary error:", resp.status_code, resp.text)
         resp.raise_for_status()
         break
     else:
+        if not resp.ok:
+            print("Cloudinary error:", resp.status_code, resp.text)
         resp.raise_for_status()
 
     raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
