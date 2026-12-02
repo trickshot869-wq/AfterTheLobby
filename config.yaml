@@ -1,0 +1,34 @@
+brand:
+  name: "After the Lobby"
+  handle: "@afterthelobbygg"
+  watermark_text: "@afterthelobbygg"
+  include_credit: true
+
+publishing:
+  # Keep true until you verify Buffer X + IG connections and output quality
+  save_to_draft: true
+  # Buffer free plan allows 10 rolling queued posts per channel
+  max_posts_per_run_x: 3
+  max_posts_per_run_ig: 1
+  min_clip_views: 500
+  lookback_hours: 6
+
+games:
+  counter_strike:
+    label: "Counter-Strike 2"
+    twitch_channels: ["pgl", "esl_cs", "blastpremier"]
+    subreddits: ["GlobalOffensive"]
+    liquipedia_wiki: "counterstrike"
+    pandascore_slug: "csgo"
+  league_of_legends:
+    label: "League of Legends"
+    twitch_channels: ["riotgames", "lck", "lec", "ltanorth"]
+    subreddits: ["leagueoflegends", "LeagueOfMemes"]
+    liquipedia_wiki: "leagueoflegends"
+    pandascore_slug: "lol"
+  fortnite:
+    label: "Fortnite"
+    twitch_channels: ["fortnite"]
+    subreddits: ["FortniteCompetitive", "FortNiteBR"]
+    liquipedia_wiki: "fortnite"
+    pandascore_slug: null
