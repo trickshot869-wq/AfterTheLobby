@@ -10,8 +10,8 @@ publishing:
   ig_always_draft: true
   max_posts_per_run_x: 3
   max_posts_per_run_ig: 1
-  min_clip_views: 100
-  lookback_hours: 24
+  min_clip_views: 30
+  lookback_hours: 30
   dedup_window_seconds: 120
 
 games:
