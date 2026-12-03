@@ -265,8 +265,8 @@ def fetch_reddit_candidates(
 
 def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[CandidateItem]:
     pub = config.get("publishing", {})
-    lookback = int(pub.get("lookback_hours", 24))
-    min_views = int(pub.get("min_clip_views", 100))
+    lookback_mins = int(pub.get("lookback_minutes", 30))
+    min_views = int(pub.get("min_clip_views", 30))
     dedup_win = int(pub.get("dedup_window_seconds", 120))
 
     seen_ids = set(state.get("seen_ids", []))
@@ -280,7 +280,7 @@ def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[Candidat
             game_key=game_key,
             game_label=label,
             channel_logins=gcfg.get("twitch_channels", []),
-            lookback_hours=lookback,
+            lookback_minutes=lookback_mins,
             min_views=min_views,
             dedup_window_seconds=dedup_win,
         ) + fetch_reddit_candidates(
@@ -288,7 +288,18 @@ def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[Candidat
             game_label=label,
             subreddits=gcfg.get("subreddits", []),
         )
-        raw_items.sort(key=lambda c: c.score, reverse=True)
+
+        now_ts = dt.datetime.now(dt.timezone.utc).timestamp()
+
+        def velocity_score(c: CandidateItem) -> float:
+            try:
+                created_ts = dt.datetime.fromisoformat(c.created_at.replace("Z", "+00:00")).timestamp()
+                age_hours = max((now_ts - created_ts) / 3600.0, 0.1)
+            except ValueError:
+                age_hours = 0.5
+            return c.score / age_hours
+
+        raw_items.sort(key=velocity_score, reverse=True)
 
         # Deduplicate within this batch AND against historical state
         for c in raw_items:
