@@ -161,7 +161,20 @@ def fetch_twitch_clips(
         )
         if clips_resp.status_code != 200:
             continue
+        allowed_game_ids = {
+            "counter_strike": "32399",
+            "league_of_legends": "21779",
+            "fortnite": "33214",
+        }
+        blocked_words = ("slot", "gamba", "casino", "rainbet", "stake", "blackjack", "roulette", "max win", "bonus buy")
+        expected_gid = allowed_game_ids.get(game_key)
+
         for clip in clips_resp.json().get("data", []):
+            if expected_gid and str(clip.get("game_id", "")) != expected_gid:
+                continue
+            title_lower = clip.get("title", "").lower()
+            if any(w in title_lower for w in blocked_words):
+                continue
             views = int(clip.get("view_count", 0))
             if views < min_views:
                 continue

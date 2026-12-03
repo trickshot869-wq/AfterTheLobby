@@ -193,3 +193,176 @@ def render_atl_rating_card(
 
     img.save(output_path, format="PNG")
     return output_path
+
+
+@dataclass
+class LoLPlayerStats:
+    player: str
+    team: str
+    opponent: str
+    champion: str
+    event: str
+    kills: int
+    deaths: int
+    assists: int
+    damage_to_champs: int
+    game_minutes: float
+    cs: int = 0
+
+
+def compute_lol_atl_rating(s: LoLPlayerStats) -> ATLRatingResult:
+    """Compute ATL Player Index (0-99) for a pro League of Legends game."""
+    mins = max(s.game_minutes, 10.0)
+    kda = (s.kills + s.assists) / max(s.deaths, 1)
+    dpm = s.damage_to_champs / mins
+    cspm = s.cs / mins
+
+    kda_score = 70.0 + (kda - 3.5) * 6.5
+    dpm_score = 70.0 + (dpm - 550.0) * 0.05
+    cspm_score = 70.0 + (cspm - 7.5) * 4.0
+
+    raw = 0.45 * kda_score + 0.40 * dpm_score + 0.15 * cspm_score
+    clamped = round(max(35.0, min(99.0, raw)), 1)
+    tier = "S" if clamped >= 88 else "A" if clamped >= 80 else "B" if clamped >= 70 else "C" if clamped >= 60 else "D"
+    return ATLRatingResult(atl_index=clamped, tier=tier, kd_ratio=round(kda, 2), opening_diff=0)
+
+
+def render_final_score_card(
+    game_label: str,
+    event_name: str,
+    team_a: str,
+    score_a: int,
+    team_b: str,
+    score_b: int,
+    output_path: Path,
+    subtitle_note: str = "",
+    watermark: str = "@afterthelobbygg",
+) -> Path:
+    """Render a 1080x1080 broadcast-style FINAL SCORE graphic for CS2 & LoL matches."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    bg = (11, 15, 25)
+    card_bg = (20, 27, 45)
+    border = (45, 58, 86)
+    accent = (56, 189, 248)
+    win_col = (74, 222, 128)
+    lose_col = (148, 163, 184)
+
+    img = Image.new("RGB", (1080, 1080), color=bg)
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([(0, 0), (1080, 14)], fill=accent)
+
+    f_eyebrow = _load_font(26, bold=True)
+    f_event = _load_font(26, bold=False)
+    f_team = _load_font(44, bold=True)
+    f_score = _load_font(120, bold=True)
+    f_tag = _load_font(24, bold=True)
+    f_note = _load_font(26, bold=False)
+    f_footer = _load_font(26, bold=True)
+
+    draw.text((70, 60), f"FINAL SCORE  |  {game_label.upper()}", fill=accent, font=f_eyebrow)
+    draw.text((70, 104), event_name[:64], fill=(148, 163, 184), font=f_event)
+
+    a_won = score_a >= score_b
+    # Team A Box (Left)
+    draw.rounded_rectangle([(70, 210), (515, 760)], radius=24, fill=card_bg, outline=win_col if a_won else border, width=4 if a_won else 2)
+    # Team B Box (Right)
+    draw.rounded_rectangle([(565, 210), (1010, 760)], radius=24, fill=card_bg, outline=win_col if not a_won else border, width=4 if not a_won else 2)
+
+    for (x1, x2, name, sc, won) in [
+        (70, 515, team_a, score_a, a_won),
+        (565, 1010, team_b, score_b, not a_won),
+    ]:
+        cx = (x1 + x2) / 2
+        badge = "WINNER" if won else "DEFEATED"
+        bb = draw.textbbox((0, 0), badge, font=f_tag)
+        draw.text((cx - (bb[2] - bb[0]) / 2, 255), badge, fill=win_col if won else lose_col, font=f_tag)
+
+        # Fit team name cleanly
+        tname = name[:16]
+        tb = draw.textbbox((0, 0), tname, font=f_team)
+        draw.text((cx - (tb[2] - tb[0]) / 2, 345), tname, fill=(248, 250, 252), font=f_team)
+
+        s_str = str(sc)
+        sb = draw.textbbox((0, 0), s_str, font=f_score)
+        draw.text((cx - (sb[2] - sb[0]) / 2, 470), s_str, fill=win_col if won else lose_col, font=f_score)
+
+    # Center VS pill
+    draw.rounded_rectangle([(495, 455), (585, 525)], radius=18, fill=(11, 15, 25), outline=border, width=2)
+    vb = draw.textbbox((0, 0), "VS", font=f_eyebrow)
+    draw.text((540 - (vb[2] - vb[0]) / 2, 474), "VS", fill=(203, 213, 225), font=f_eyebrow)
+
+    if subtitle_note:
+        draw.text((70, 840), subtitle_note[:72], fill=(203, 213, 225), font=f_note)
+
+    draw.line([(70, 955), (1010, 955)], fill=border, width=2)
+    draw.text((70, 985), f"AFTER THE LOBBY   |   {watermark}", fill=(226, 232, 240), font=f_footer)
+    src = "LIVE RESULTS"
+    sb = draw.textbbox((0, 0), src, font=f_footer)
+    draw.text((1010 - (sb[2] - sb[0]), 985), src, fill=(100, 116, 139), font=f_footer)
+
+    img.save(output_path, format="PNG")
+    return output_path
+
+
+def render_game_winner_card(
+    game_label: str,
+    event_name: str,
+    match_label: str,
+    winner_name: str,
+    stat_1_label: str,
+    stat_1_val: str,
+    stat_2_label: str,
+    stat_2_val: str,
+    output_path: Path,
+    subtitle_note: str = "",
+    watermark: str = "@afterthelobbygg",
+) -> Path:
+    """Render a 1080x1080 GAME WINNER / LEADERBOARD card for Fortnite cups & creator events."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    bg = (11, 15, 25)
+    card_bg = (20, 27, 45)
+    border = (45, 58, 86)
+    gold = (250, 204, 21)
+    accent = (129, 140, 248)
+
+    img = Image.new("RGB", (1080, 1080), color=bg)
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([(0, 0), (1080, 14)], fill=gold)
+
+    f_eyebrow = _load_font(26, bold=True)
+    f_event = _load_font(28, bold=False)
+    f_winner = _load_font(72, bold=True)
+    f_sub = _load_font(30, bold=True)
+    f_stat_lbl = _load_font(24, bold=True)
+    f_stat_val = _load_font(46, bold=True)
+    f_note = _load_font(25, bold=False)
+    f_footer = _load_font(26, bold=True)
+
+    draw.text((70, 58), f"{match_label.upper()}  |  {game_label.upper()}", fill=gold, font=f_eyebrow)
+    draw.text((70, 100), event_name[:60], fill=(148, 163, 184), font=f_event)
+
+    # Winner Hero Box
+    draw.rounded_rectangle([(70, 180), (1010, 515)], radius=26, fill=card_bg, outline=gold, width=4)
+    draw.text((110, 225), "VICTORY ROYALE / WINNER", fill=accent, font=f_sub)
+    draw.text((110, 300), winner_name[:22], fill=(248, 250, 252), font=f_winner)
+    if subtitle_note:
+        draw.text((110, 425), subtitle_note[:60], fill=(203, 213, 225), font=f_note)
+
+    # Two Stat Tiles
+    tiles = [
+        (stat_1_label.upper(), stat_1_val, (70, 565, 520, 780)),
+        (stat_2_label.upper(), stat_2_val, (560, 565, 1010, 780)),
+    ]
+    for lbl, val, (x1, y1, x2, y2) in tiles:
+        draw.rounded_rectangle([(x1, y1), (x2, y2)], radius=20, fill=card_bg, outline=border, width=2)
+        draw.text((x1 + 34, y1 + 36), lbl[:24], fill=(148, 163, 184), font=f_stat_lbl)
+        draw.text((x1 + 34, y1 + 98), val[:18], fill=(248, 250, 252), font=f_stat_val)
+
+    draw.line([(70, 955), (1010, 955)], fill=border, width=2)
+    draw.text((70, 985), f"AFTER THE LOBBY   |   {watermark}", fill=(226, 232, 240), font=f_footer)
+    src = "LIVE COVERAGE"
+    sb = draw.textbbox((0, 0), src, font=f_footer)
+    draw.text((1010 - (sb[2] - sb[0]), 985), src, fill=(100, 116, 139), font=f_footer)
+
+    img.save(output_path, format="PNG")
+    return output_path
