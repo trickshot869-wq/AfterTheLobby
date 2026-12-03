@@ -34,7 +34,6 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          if [ -d "after-the-lobby-bot" ]; then cd after-the-lobby-bot; fi
           pip install --upgrade pip
           pip install -r requirements.txt
 
@@ -51,7 +50,6 @@ jobs:
           CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
           CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
         run: |
-          if [ -d "after-the-lobby-bot" ]; then cd after-the-lobby-bot; fi
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             python -m src.main --dry-run
           else
@@ -63,6 +61,7 @@ jobs:
         run: |
           git config user.name "afterthelobby-bot"
           git config user.email "bot@afterthelobby.gg"
-          git add -A state/posted.json after-the-lobby-bot/state/posted.json 2>/dev/null || true
+          git add state/posted.json
           git diff --staged --quiet || git commit -m "chore: update posted content state"
+          git pull --rebase origin main
           git push
