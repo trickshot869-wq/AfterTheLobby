@@ -1,0 +1,106 @@
+name: Post ATL Graphic (Phone Trigger)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Graphic type"
+        required: true
+        default: "game_winner"
+        type: choice
+        options: ["game_winner", "cs2_rating"]
+      game:
+        description: "Game name (e.g. Fortnite, Counter-Strike 2)"
+        required: true
+        default: "Fortnite"
+      event:
+        description: "Tournament name (e.g. Clix x Lacy $20K Cup)"
+        required: true
+        default: "Clix x Lacy $20K Cup"
+      match_label:
+        description: "For game_winner: e.g. Game 1 Winner, Final Standings"
+        required: false
+        default: "Game 1 Winner"
+      name:
+        description: "Winner name(s) OR CS2 player name"
+        required: true
+      stat1_val:
+        description: "For game_winner: Elims / Damage (e.g. 14 Elims • 3,420 DMG)"
+        required: false
+        default: "-"
+      stat2_val:
+        description: "For game_winner: Points / Placement (e.g. 65 Pts • #1)"
+        required: false
+        default: "1st Place"
+      team:
+        description: "For cs2_rating: Player's team"
+        required: false
+        default: ""
+      opponent:
+        description: "For cs2_rating: Opponent team"
+        required: false
+        default: ""
+      score:
+        description: "For cs2_rating: Match score (e.g. 2-1 W)"
+        required: false
+        default: "2-1 W"
+      kills:
+        description: "For cs2_rating: Kills"
+        required: false
+        default: "0"
+      deaths:
+        description: "For cs2_rating: Deaths"
+        required: false
+        default: "1"
+      assists:
+        description: "For cs2_rating: Assists"
+        required: false
+        default: "0"
+      adr:
+        description: "For cs2_rating: ADR"
+        required: false
+        default: "75.0"
+      kast:
+        description: "For cs2_rating: KAST %"
+        required: false
+        default: "70.0"
+      note:
+        description: "Optional bottom caption / storyline"
+        required: false
+        default: ""
+
+jobs:
+  publish-graphic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Render & Post Branded ATL Graphic
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_X_CHANNEL_ID: ${{ secrets.BUFFER_X_CHANNEL_ID }}
+          BUFFER_IG_CHANNEL_ID: ${{ secrets.BUFFER_IG_CHANNEL_ID }}
+          MEDIA_HOST: ${{ secrets.MEDIA_HOST }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+        run: |
+          python -m src.post_graphic \
+            --mode "${{ github.event.inputs.mode }}" \
+            --game "${{ github.event.inputs.game }}" \
+            --event "${{ github.event.inputs.event }}" \
+            --match-label "${{ github.event.inputs.match_label }}" \
+            --name "${{ github.event.inputs.name }}" \
+            --stat1-val "${{ github.event.inputs.stat1_val }}" \
+            --stat2-val "${{ github.event.inputs.stat2_val }}" \
+            --team "${{ github.event.inputs.team }}" \
+            --opponent "${{ github.event.inputs.opponent }}" \
+            --score "${{ github.event.inputs.score }}" \
+            --kills "${{ github.event.inputs.kills }}" \
+            --deaths "${{ github.event.inputs.deaths }}" \
+            --assists "${{ github.event.inputs.assists }}" \
+            --adr "${{ github.event.inputs.adr }}" \
+            --kast "${{ github.event.inputs.kast }}" \
+            --note "${{ github.event.inputs.note }}"
