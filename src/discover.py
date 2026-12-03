@@ -122,8 +122,8 @@ def fetch_twitch_clips(
     game_key: str,
     game_label: str,
     channel_logins: list[str],
-    lookback_hours: int = 24,
-    min_views: int = 100,
+    lookback_minutes: int = 30,
+    min_views: int = 30,
     dedup_window_seconds: int = 120,
 ) -> list[CandidateItem]:
     client_id = os.getenv("TWITCH_CLIENT_ID", "").strip()
@@ -144,7 +144,7 @@ def fetch_twitch_clips(
     broadcasters = users_resp.json().get("data", [])
 
     started_at = (
-        dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=lookback_hours)
+        dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=lookback_minutes)
     ).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     items: list[CandidateItem] = []
