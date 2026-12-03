@@ -69,6 +69,7 @@ def build_create_post_payload(
     media_type: str | None = None,  # "video" or "image"
     save_to_draft: bool = True,
     thumbnail_offset_ms: int = 2000,
+    is_instagram: bool = False,
 ) -> tuple[str, dict[str, Any]]:
     """Build the GraphQL mutation and variables for Buffer createPost."""
     post_input: dict[str, Any] = {
@@ -84,6 +85,14 @@ def build_create_post_payload(
         ]
     elif media_url and media_type == "image":
         post_input["assets"] = [{"image": {"url": media_url}}]
+
+    if is_instagram:
+        post_input["metadata"] = {
+            "instagram": {
+                "type": "reel" if media_type == "video" else "post",
+                "shouldShareToFeed": True,
+            }
+        }
 
     mutation = """
     mutation CreatePost($input: CreatePostInput!) {
@@ -110,6 +119,7 @@ def create_post(
     media_url: str | None = None,
     media_type: str | None = None,
     save_to_draft: bool = True,
+    is_instagram: bool = False,
 ) -> dict[str, Any]:
     mutation, variables = build_create_post_payload(
         channel_id=channel_id,
@@ -117,5 +127,6 @@ def create_post(
         media_url=media_url,
         media_type=media_type,
         save_to_draft=save_to_draft,
+        is_instagram=is_instagram,
     )
     return _graphql(mutation, variables)["createPost"]
