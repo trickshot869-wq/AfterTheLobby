@@ -76,7 +76,7 @@ def build_create_post_payload(
         "channelId": channel_id,
         "text": text,
         "schedulingType": "automatic",
-        "mode": "addToQueue",
+        "mode": "addToQueue" if save_to_draft else "shareNow",
         "saveToDraft": save_to_draft,
     }
     if media_url and media_type == "video":
