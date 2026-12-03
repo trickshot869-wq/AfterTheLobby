@@ -8,7 +8,7 @@ publishing:
   # Keep true until you verify Buffer X + IG connections and output quality
   save_to_draft: true
   # Buffer free plan allows 10 rolling queued posts per channel
-  max_posts_per_run_x: 3
+  max_posts_per_run_x: 1
   max_posts_per_run_ig: 1
   min_clip_views: 150
   lookback_hours: 24
