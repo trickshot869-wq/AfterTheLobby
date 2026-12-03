@@ -2,7 +2,7 @@ name: After the Lobby Pipeline
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -59,7 +59,7 @@ jobs:
           fi
 
       - name: Commit deduplication state
-        if: github.event.inputs.dry_run != 'true'
+        if: always() && github.event.inputs.dry_run != 'true'
         run: |
           git config user.name "afterthelobby-bot"
           git config user.email "bot@afterthelobby.gg"
