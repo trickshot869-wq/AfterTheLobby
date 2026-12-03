@@ -102,10 +102,11 @@ def run_pipeline(dry_run: bool = False) -> None:
         public_url = upload_media(media_file, resource_type=media_type or "image")
 
         # Force draft mode if AI verification flagged uncertainty
-        effective_draft = save_to_draft or (not draft.verified)
+        x_draft = not draft.verified
+        ig_draft = True
 
         if x_channel and x_count < max_x:
-            res = create_post(x_channel, draft.x_text, public_url, media_type, effective_draft)
+            res = create_post(x_channel, draft.x_text, public_url, media_type, x_draft)
             print("Buffer X result:", res)
             x_count += 1
 
@@ -115,12 +116,11 @@ def run_pipeline(dry_run: bool = False) -> None:
                 draft.ig_caption,
                 public_url,
                 media_type,
-                effective_draft,
+                ig_draft,
                 is_instagram=True,
             )
             print("Buffer IG result:", res)
             ig_count += 1
-
         seen_ids.add(cand.item_id)
 
     if not dry_run:
