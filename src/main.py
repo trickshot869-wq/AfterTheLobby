@@ -110,7 +110,14 @@ def run_pipeline(dry_run: bool = False) -> None:
             x_count += 1
 
         if ig_channel and ig_count < max_ig:
-            res = create_post(ig_channel, draft.ig_caption, public_url, media_type, effective_draft)
+            res = create_post(
+                ig_channel,
+                draft.ig_caption,
+                public_url,
+                media_type,
+                effective_draft,
+                is_instagram=True,
+            )
             print("Buffer IG result:", res)
             ig_count += 1
 
