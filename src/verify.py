@@ -28,13 +28,16 @@ def fetch_pandascore_matches(slug: str | None) -> list[dict[str, Any]]:
     api_key = os.getenv("PANDASCORE_API_KEY", "").strip()
     if not api_key or not slug:
         return []
-    resp = requests.get(
-        f"https://api.pandascore.co/{slug}/matches",
-        headers={"Authorization": f"Bearer {api_key}"},
-        params={"sort": "-begin_at", "per_page": 10},
-        timeout=20,
-    )
-    if resp.status_code != 200:
+    try:
+        resp = requests.get(
+            f"https://api.pandascore.co/{slug}/matches",
+            headers={"Authorization": f"Bearer {api_key}"},
+            params={"sort": "-begin_at", "per_page": 10},
+            timeout=20,
+        )
+        if resp.status_code != 200:
+            return []
+    except requests.exceptions.RequestException:
         return []
     matches = []
     for m in resp.json():
@@ -55,27 +58,29 @@ def fetch_pandascore_matches(slug: str | None) -> list[dict[str, Any]]:
 
 
 def fetch_liquipedia_recent_changes(wiki: str | None) -> list[str]:
-    """Rate-limited MediaWiki recent changes title check (CC-BY-SA 3.0 attribution required)."""
     if not wiki:
         return []
     user_agent = os.getenv(
         "LIQUIPEDIA_USER_AGENT",
         "AfterTheLobbyBot/1.0 (https://x.com/afterthelobbygg)",
     )
-    time.sleep(2.1)  # Respect Liquipedia MediaWiki 1 req / 2s rate limit
-    resp = requests.get(
-        f"https://liquipedia.net/{wiki}/api.php",
-        headers={"User-Agent": user_agent, "Accept-Encoding": "gzip"},
-        params={
-            "action": "query",
-            "list": "recentchanges",
-            "rcnamespace": 0,
-            "rclimit": 15,
-            "format": "json",
-        },
-        timeout=20,
-    )
-    if resp.status_code != 200:
+    time.sleep(2.1)
+    try:
+        resp = requests.get(
+            f"https://liquipedia.net/{wiki}/api.php",
+            headers={"User-Agent": user_agent, "Accept-Encoding": "gzip"},
+            params={
+                "action": "query",
+                "list": "recentchanges",
+                "rcnamespace": 0,
+                "rclimit": 15,
+                "format": "json",
+            },
+            timeout=20,
+        )
+        if resp.status_code != 200:
+            return []
+    except requests.exceptions.RequestException:
         return []
     changes = resp.json().get("query", {}).get("recentchanges", [])
     return [c.get("title", "") for c in changes if c.get("title")]
@@ -96,19 +101,19 @@ def draft_and_verify_with_gemini(
             candidate=candidate,
             verified=False,
             verification_notes="GEMINI_API_KEY not set; fallback draft generated for manual review.",
-            headline=candidate.title[:70],
+            headline=candidate.title[:55],
             x_text=f"[{candidate.game_label}] {candidate.title[:180]}\n\n{credit}",
             ig_caption=f"{candidate.title}\n\n{credit} | Follow {brand_handle} for daily esports highlights & memes.",
             is_meme=(candidate.kind == "meme_or_news"),
         )
 
-    prompt = f"""You are the editor for After the Lobby ({brand_handle}), an esports account covering League of Legends, Counter-Strike 2, and Fortnite.
+    prompt = f"""You are the editor for After the Lobby ({brand_handle}), an esports account covering Counter-Strike 2, League of Legends, and Fortnite.
 Evaluate the candidate post below strictly against the retrieved match context.
 Rules:
 1. Never invent scores, player names, or tournament names not present in the candidate or match context.
-2. Keep X copy punchy (under 240 chars), engaging, and grounded. Include credit to the creator/broadcast.
+2. Match esports Twitter tone—short, sharp, and funny for trash-talk/co-stream reactions (under 240 chars); never sound corporate. Include credit to the creator/broadcast.
 3. Write an Instagram caption with a short hook, clear credit, and 3-5 relevant hashtags.
-4. Set verified=true ONLY if the claim is consistent with the context or is a pure gameplay highlight/meme with no unverified score claim.
+4. Set verified=true ONLY if the claim is consistent with the context or is a pure gameplay highlight, esports reaction, or meme. Set verified=false if the clip is gambling/slots, off-topic IRL, or risky drama that shouldn't auto-post without review.
 5. Return ONLY valid JSON with keys: verified (bool), verification_notes (str), headline (str, <=55 chars for video banner), x_text (str), ig_caption (str), is_meme (bool).
 
 Candidate:
@@ -120,6 +125,7 @@ Recent PandaScore Matches:
 Recent Liquipedia Wiki Pages:
 {json.dumps(wiki_titles[:10], indent=2)}
 """
+
     fallback_models = [model, "gemini-3.5-flash-lite", "gemini-3.6-flash"]
     resp = None
     last_err = None
@@ -130,18 +136,19 @@ Recent Liquipedia Wiki Pages:
                 params={"key": api_key},
                 json={
                     "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0.3},
+                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0.35},
                 },
                 timeout=60,
             )
             if resp.status_code in (429, 500, 503):
-                time.sleep(2)
+                last_err = f"{m}: HTTP {resp.status_code} {resp.text[:160]}"
+                time.sleep(3)
                 continue
             resp.raise_for_status()
             break
         except requests.exceptions.RequestException as exc:
-            last_err = exc
-            time.sleep(2)
+            last_err = f"{m}: {exc}"
+            time.sleep(3)
             continue
     else:
         raise RuntimeError(f"All Gemini fallback models failed: {last_err}")

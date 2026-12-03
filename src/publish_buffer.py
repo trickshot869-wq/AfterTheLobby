@@ -31,7 +31,6 @@ def _graphql(query: str, variables: dict[str, Any] | None = None) -> dict[str, A
 
 
 def list_channels() -> list[dict[str, Any]]:
-    """Fetch organizations and connected channels so you can verify X & Instagram IDs."""
     org_query = """
     query GetOrganizations {
       account {
@@ -66,12 +65,11 @@ def build_create_post_payload(
     channel_id: str,
     text: str,
     media_url: str | None = None,
-    media_type: str | None = None,  # "video" or "image"
+    media_type: str | None = None,
     save_to_draft: bool = True,
     thumbnail_offset_ms: int = 2000,
     is_instagram: bool = False,
 ) -> tuple[str, dict[str, Any]]:
-    """Build the GraphQL mutation and variables for Buffer createPost."""
     post_input: dict[str, Any] = {
         "channelId": channel_id,
         "text": text,

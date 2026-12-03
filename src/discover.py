@@ -1,10 +1,12 @@
-"""Discover top tournament clips from Twitch and trending posts/memes from Reddit."""
+"""Discover top tournament & creator clips with anti-duplicate VOD/title fingerprinting and game balancing."""
 
 from __future__ import annotations
 
 import datetime as dt
 import json
 import os
+import re
+from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -24,20 +26,82 @@ class CandidateItem:
     creator: str
     score: int
     created_at: str
+    play_key: str = ""  # Deduplicates different viewer clips of the exact same moment
     extra: dict[str, Any] = field(default_factory=dict)
 
 
-def load_seen_ids(state_path: Path) -> set[str]:
+def _normalize_words(text: str) -> set[str]:
+    stop = {"the", "a", "an", "to", "of", "in", "on", "for", "with", "at", "by", "is", "it", "this", "that", "clip"}
+    words = set(re.findall(r"[a-z0-9]{3,}", text.lower()))
+    return words - stop
+
+
+def build_play_key(
+    broadcaster: str,
+    video_id: str | None,
+    vod_offset: int | float | None,
+    created_at: str,
+    window_seconds: int = 120,
+) -> str:
+    """Group clips from the exact same broadcast moment even when different viewers clipped it."""
+    b = broadcaster.lower().strip()
+    if video_id and vod_offset is not None:
+        bucket = int(float(vod_offset)) // max(window_seconds, 30)
+        return f"vod:{b}:{video_id}:{bucket}"
+    if created_at:
+        try:
+            ts = dt.datetime.fromisoformat(created_at.replace("Z", "+00:00")).timestamp()
+            bucket = int(ts) // max(window_seconds, 60)
+            return f"ts:{b}:{bucket}"
+        except ValueError:
+            pass
+    return ""
+
+
+def is_similar_title(title: str, recent_titles: list[str], threshold: float = 0.55) -> bool:
+    words = _normalize_words(title)
+    if len(words) < 2:
+        return False
+    for prev in recent_titles:
+        pwords = _normalize_words(prev)
+        if not pwords:
+            continue
+        overlap = len(words & pwords) / max(min(len(words), len(pwords)), 1)
+        if overlap >= threshold:
+            return True
+    return False
+
+
+def load_state(state_path: Path) -> dict[str, Any]:
     if not state_path.exists():
-        return set()
+        return {"seen_ids": [], "seen_play_keys": [], "recent_titles": []}
     data = json.loads(state_path.read_text(encoding="utf-8"))
-    return set(data.get("seen_ids", []))
+    return {
+        "seen_ids": list(data.get("seen_ids", [])),
+        "seen_play_keys": list(data.get("seen_play_keys", [])),
+        "recent_titles": list(data.get("recent_titles", [])),
+    }
 
 
-def save_seen_ids(state_path: Path, seen_ids: set[str], max_keep: int = 1000) -> None:
+def save_state(state_path: Path, state: dict[str, Any], max_keep: int = 1500) -> None:
     state_path.parent.mkdir(parents=True, exist_ok=True)
-    trimmed = sorted(seen_ids)[-max_keep:]
-    state_path.write_text(json.dumps({"seen_ids": trimmed}, indent=2), encoding="utf-8")
+    payload = {
+        "seen_ids": state.get("seen_ids", [])[-max_keep:],
+        "seen_play_keys": state.get("seen_play_keys", [])[-max_keep:],
+        "recent_titles": state.get("recent_titles", [])[-200:],
+    }
+    state_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+# Backwards-compatible aliases
+def load_seen_ids(state_path: Path) -> set[str]:
+    return set(load_state(state_path)["seen_ids"])
+
+
+def save_seen_ids(state_path: Path, seen_ids: set[str], max_keep: int = 1500) -> None:
+    state = load_state(state_path)
+    state["seen_ids"] = sorted(seen_ids)
+    save_state(state_path, state, max_keep=max_keep)
 
 
 def get_twitch_app_token(client_id: str, client_secret: str) -> str:
@@ -58,8 +122,9 @@ def fetch_twitch_clips(
     game_key: str,
     game_label: str,
     channel_logins: list[str],
-    lookback_hours: int = 12,
-    min_views: int = 500,
+    lookback_hours: int = 24,
+    min_views: int = 100,
+    dedup_window_seconds: int = 120,
 ) -> list[CandidateItem]:
     client_id = os.getenv("TWITCH_CLIENT_ID", "").strip()
     client_secret = os.getenv("TWITCH_CLIENT_SECRET", "").strip()
@@ -69,7 +134,6 @@ def fetch_twitch_clips(
     token = get_twitch_app_token(client_id, client_secret)
     headers = {"Client-Id": client_id, "Authorization": f"Bearer {token}"}
 
-    # Resolve broadcaster IDs in a single batched call
     users_resp = requests.get(
         "https://api.twitch.tv/helix/users",
         headers=headers,
@@ -91,15 +155,24 @@ def fetch_twitch_clips(
             params={
                 "broadcaster_id": b["id"],
                 "started_at": started_at,
-                "first": 10,
+                "first": 25,
             },
             timeout=20,
         )
-        clips_resp.raise_for_status()
+        if clips_resp.status_code != 200:
+            continue
         for clip in clips_resp.json().get("data", []):
             views = int(clip.get("view_count", 0))
             if views < min_views:
                 continue
+            creator = clip.get("broadcaster_name", b.get("display_name", ""))
+            play_key = build_play_key(
+                broadcaster=creator,
+                video_id=clip.get("video_id") or None,
+                vod_offset=clip.get("vod_offset"),
+                created_at=clip.get("created_at", ""),
+                window_seconds=dedup_window_seconds,
+            )
             items.append(
                 CandidateItem(
                     item_id=f"twitch:{clip['id']}",
@@ -109,12 +182,15 @@ def fetch_twitch_clips(
                     kind="clip",
                     title=clip.get("title", "").strip(),
                     url=clip.get("url", ""),
-                    creator=clip.get("broadcaster_name", b.get("display_name", "")),
+                    creator=creator,
                     score=views,
                     created_at=clip.get("created_at", ""),
+                    play_key=play_key,
                     extra={
                         "duration": clip.get("duration", 0),
                         "thumbnail_url": clip.get("thumbnail_url", ""),
+                        "video_id": clip.get("video_id", ""),
+                        "vod_offset": clip.get("vod_offset"),
                     },
                 )
             )
@@ -130,13 +206,16 @@ def fetch_reddit_candidates(
     headers = {"User-Agent": "AfterTheLobbyBot/1.0 (esports curator)"}
     items: list[CandidateItem] = []
     for sub in subreddits:
-        resp = requests.get(
-            f"https://www.reddit.com/r/{sub}/hot.json",
-            headers=headers,
-            params={"limit": limit},
-            timeout=20,
-        )
-        if resp.status_code != 200:
+        try:
+            resp = requests.get(
+                f"https://www.reddit.com/r/{sub}/hot.json",
+                headers=headers,
+                params={"limit": limit},
+                timeout=15,
+            )
+            if resp.status_code != 200:
+                continue
+        except requests.exceptions.RequestException:
             continue
         children = resp.json().get("data", {}).get("children", [])
         for child in children:
@@ -171,31 +250,59 @@ def fetch_reddit_candidates(
     return items
 
 
-def discover_all(config: dict[str, Any], seen_ids: set[str]) -> list[CandidateItem]:
+def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[CandidateItem]:
     pub = config.get("publishing", {})
-    lookback = int(pub.get("lookback_hours", 12))
-    min_views = int(pub.get("min_clip_views", 500))
+    lookback = int(pub.get("lookback_hours", 24))
+    min_views = int(pub.get("min_clip_views", 100))
+    dedup_win = int(pub.get("dedup_window_seconds", 120))
 
-    candidates: list[CandidateItem] = []
+    seen_ids = set(state.get("seen_ids", []))
+    seen_play_keys = set(state.get("seen_play_keys", []))
+    recent_titles = list(state.get("recent_titles", []))
+
+    by_game: dict[str, list[CandidateItem]] = defaultdict(list)
     for game_key, gcfg in config.get("games", {}).items():
         label = gcfg["label"]
-        candidates.extend(
-            fetch_twitch_clips(
-                game_key=game_key,
-                game_label=label,
-                channel_logins=gcfg.get("twitch_channels", []),
-                lookback_hours=lookback,
-                min_views=min_views,
-            )
+        raw_items = fetch_twitch_clips(
+            game_key=game_key,
+            game_label=label,
+            channel_logins=gcfg.get("twitch_channels", []),
+            lookback_hours=lookback,
+            min_views=min_views,
+            dedup_window_seconds=dedup_win,
+        ) + fetch_reddit_candidates(
+            game_key=game_key,
+            game_label=label,
+            subreddits=gcfg.get("subreddits", []),
         )
-        candidates.extend(
-            fetch_reddit_candidates(
-                game_key=game_key,
-                game_label=label,
-                subreddits=gcfg.get("subreddits", []),
-            )
-        )
+        raw_items.sort(key=lambda c: c.score, reverse=True)
 
-    fresh = [c for c in candidates if c.item_id not in seen_ids]
-    fresh.sort(key=lambda c: c.score, reverse=True)
-    return fresh
+        # Deduplicate within this batch AND against historical state
+        for c in raw_items:
+            if c.item_id in seen_ids:
+                continue
+            if c.play_key and c.play_key in seen_play_keys:
+                continue
+            if is_similar_title(c.title, recent_titles):
+                continue
+            by_game[game_key].append(c)
+            seen_ids.add(c.item_id)
+            if c.play_key:
+                seen_play_keys.add(c.play_key)
+            recent_titles.append(c.title)
+
+    # Round-robin across games so CS2 Major views don't crowd out LoL and Fortnite
+    balanced: list[CandidateItem] = []
+    game_keys = list(config.get("games", {}).keys())
+    idx = 0
+    while True:
+        added_any = False
+        for gk in game_keys:
+            if idx < len(by_game[gk]):
+                balanced.append(by_game[gk][idx])
+                added_any = True
+        if not added_any:
+            break
+        idx += 1
+
+    return balanced

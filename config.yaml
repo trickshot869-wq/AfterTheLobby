@@ -5,30 +5,33 @@ brand:
   include_credit: true
 
 publishing:
-  # Keep true until you verify Buffer X + IG connections and output quality
-  save_to_draft: true
-  # Buffer free plan allows 10 rolling queued posts per channel
-  max_posts_per_run_x: 1
+  # X auto-publishes verified clips immediately (shareNow); Instagram stays in Drafts
+  x_auto_publish: true
+  ig_always_draft: true
+  # Up to 3 X posts & 1 IG draft every 30-min run (stays well under Buffer's 1,000 req/channel/30d free cap)
+  max_posts_per_run_x: 3
   max_posts_per_run_ig: 1
-  min_clip_views: 150
+  min_clip_views: 100
   lookback_hours: 24
+  # Treat multiple viewer clips within this many seconds of the same VOD/stream as the SAME play
+  dedup_window_seconds: 120
 
 games:
   counter_strike:
     label: "Counter-Strike 2"
-    twitch_channels: ["pgl", "esl_cs", "blastpremier"]
+    twitch_channels: ["pgl", "esl_cs", "blastpremier", "ohnepixel"]
     subreddits: ["GlobalOffensive"]
     liquipedia_wiki: "counterstrike"
     pandascore_slug: "csgo"
   league_of_legends:
     label: "League of Legends"
-    twitch_channels: ["riotgames", "lck", "lec", "ltanorth"]
-    subreddits: ["leagueoflegends", "LeagueOfMemes"]
+    twitch_channels: ["caedrel", "riotgames", "lck", "lec", "ltanorth"]
+    subreddits: ["leagueoflegends", "LeagueOfMemes", "PedroPeepos"]
     liquipedia_wiki: "leagueoflegends"
     pandascore_slug: "lol"
   fortnite:
     label: "Fortnite"
-    twitch_channels: ["fortnite"]
-    subreddits: ["FortniteCompetitive", "FortNiteBR"]
+    twitch_channels: ["faxuty", "coachboop", "aussieantics", "fortnite"]
+    subreddits: ["FortniteCompetitive"]
     liquipedia_wiki: "fortnite"
     pandascore_slug: null

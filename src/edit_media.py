@@ -56,8 +56,8 @@ def render_vertical_reel(
     safe_watermark = _escape_drawtext(watermark)
 
     filter_complex = (
-        "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,"
-        "crop=1080:1920,boxblur=20:5[bg];"
+        "[0:v]scale=270:480:force_original_aspect_ratio=increase,"
+        "crop=270:480,boxblur=6:2,scale=1080:1920[bg];"
         "[0:v]scale=1080:-2[fg];"
         "[bg][fg]overlay=(W-w)/2:(H-h)/2[comp];"
         f"[comp]drawbox=x=0:y=110:w=1080:h=210:color=black@0.55:t=fill,"
@@ -84,7 +84,7 @@ def render_vertical_reel(
             "-c:v",
             "libx264",
             "-preset",
-            "veryfast",
+            "ultrafast",
             "-crf",
             "23",
             "-pix_fmt",
