@@ -17,7 +17,7 @@ from src.delivery import Ledger, receipt_key
 from src.discover import CandidateItem
 from src.engagement import snapshot, summarize
 from src.publish_buffer import create_post
-from src.verify import checked_draft, select_highlight
+from src.verify import checked_draft, select_highlight, audit_render, SkipClip
 
 
 def clip(game="fortnite", creator="Clix"):
@@ -149,6 +149,54 @@ class V4Tests(unittest.TestCase):
         self.enterContext(patch.object(main, "select_highlight",
                                        return_value=checked_draft(clip(), copy(), True, ())))
         return self.enterContext(patch.object(main, "upload_media", return_value="https://example.org/a"))
+
+    def test_quality_rejections_never_upload_or_submit(self):
+        upload = self.setup_clip()
+        with patch.object(main, "audit_render", side_effect=SkipClip("wrong context")):
+            main.run_pipeline()
+        upload.assert_not_called()
+        self.gql.assert_not_called()
+        self.assertFalse(self.ledger.path.exists())
+
+    def test_two_total_even_with_a_result(self):
+        self.send()
+        self.now += timedelta(hours=6)
+        self.assertTrue(self.ledger.submit("x", "chan", "final", "counter_strike", "result",
+                                           "final", "url", "image", False))
+        self.now += timedelta(hours=1)
+        self.assertFalse(self.ledger.available("x", "clip"))
+        self.assertFalse(self.ledger.available("x", "result"))
+
+    @patch("src.verify.duration_seconds", return_value=60)
+    @patch("src.verify.review_json")
+    def test_late_payoff_and_quality_floors(self, review, probe):
+        ratings = dict(impact=30, payoff=20, stakes=15, clarity=15, presentation=10, accuracy=10)
+        data = dict(copy(), publish=True, scores=ratings, start=37, end=55, payoff=53)
+        review.return_value = data
+        chosen = select_highlight(clip(), "video", (), 25)
+        self.assertEqual((chosen.start, chosen.end), (37, 55))
+        for changes in (dict(payoff=56), dict(start=0), dict(scores=dict(ratings, accuracy=9)),
+                        dict(scores=dict(ratings, impact=23)), dict(verified="true"),
+                        dict(x_text="The player builds a wall."), dict(publish=False)):
+            review.return_value = dict(data, **changes)
+            with self.assertRaises(SkipClip):
+                select_highlight(clip(), "video", (), 25)
+
+    @patch("src.verify.duration_seconds", return_value=12)
+    @patch("src.verify.review_json")
+    def test_independent_caption_veto(self, review, probe):
+        draft = checked_draft(clip(), copy(), True, ())
+        draft.end = 12
+        fields = ["exceptional", "resolved", "correct_game", "safe", "identity_supported",
+                  "headline_supported", "caption_supported", "context_matches"]
+        verdict = dict(dict.fromkeys(fields, True), payoff=10, evidence="At 10s the score changes")
+        review.return_value = verdict
+        audit_render("export", draft)
+        for key in fields:
+            for invalid in (False, "true", None):
+                review.return_value = {**verdict, key: invalid}
+                with self.assertRaises(SkipClip):
+                    audit_render("export", draft)
 
     def test_dry_run_is_read_only(self):
         upload = self.setup_clip()
