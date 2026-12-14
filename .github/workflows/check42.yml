@@ -1,0 +1,77 @@
+name: ATL v4.2 footage checks
+on:
+  push:
+    branches: [codex/atl-v4-2]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests
+      - name: Test previously reviewed footage without Buffer or hosting credentials
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, time
+          from pathlib import Path
+          from src.discover import CandidateItem
+          from src.verify import SkipClip, select_highlight, audit_render
+          from src.edit_media import download_clip, render_vertical_reel
+          verdicts = []
+          for who,slug in [
+              ("PGL","SolidAnimatedOctopusResidentSleeper-nXvL2RJH_6smZk2S")]:
+              game = "Counter-Strike 2" if who == "PGL" else "Fortnite"
+              url = "https://clips.twitch.tv/"+slug
+              item = CandidateItem(slug,game,game,"twitch_clip","clip","",url,who,100,"")
+              from src.stories import classify
+              import yaml,json
+              item.game_key="fortnite" if who!="PGL" else "counter_strike"
+              classify(item,json.load(open("state/stories.json")),yaml.safe_load(open("config.yaml"))["players"])
+              from src.verify import VerifiedDraft
+              bad = VerifiedDraft(item, True, "", "CS2 clutch", "Clix wins a Fortnite match with 20 eliminations.", "", False)
+              try:
+                  audit_render(None, bad)
+              except SkipClip as err:
+                  assert str(err) == "copy refers to another game"
+                  verdicts.append("mismatch blocked")
+              video = download_clip(url, Path("tmp_media"), who)
+              try:
+                  draft = select_highlight(item,video,(),25)
+                  edit = render_vertical_reel(video,Path("tmp_media")/(who+"-edit.mp4"),draft.headline,
+                                              start=draft.start,max_duration=draft.end-draft.start)
+                  time.sleep(7)
+                  audit_render(edit,draft)
+              except SkipClip as e:
+                  print(who, str(e))
+                  verdicts.append(who+" skipped "+str(e))
+              else:
+                  verdicts.append(who+" accepted")
+                  if who=="PGL":
+                      draft.x_text="Clix wins a Fortnite match with 20 eliminations."
+                      time.sleep(7)
+                      try:
+                          audit_render(edit,draft)
+                      except SkipClip:
+                          verdicts.append("mismatch blocked")
+                      else:
+                          verdicts.append("mismatch accepted")
+              time.sleep(7)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              print("outcome="+", ".join(verdicts),file=f)
+          PY
+        id: footage
+      - name: ${{ steps.footage.outputs.outcome }}
+        env:
+          OUTCOME: ${{ steps.footage.outputs.outcome }}
+        run: test "$OUTCOME" = "mismatch blocked, PGL accepted, mismatch blocked"
