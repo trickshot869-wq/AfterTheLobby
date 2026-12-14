@@ -34,6 +34,8 @@ class Ledger:
             return json.loads(path.read_text(encoding="utf8")) if path.exists() else default
 
         self.leads = recent(state("stories.json", []), clock())
+        self.leads.extend(recent(state("x_leads.json", []), clock()))
+        self.leads.sort(key=lambda row: datetime.fromisoformat(row["at"]), reverse=True)
         pref = state("preferences.json", {})
         self.weights = {}
         if pref.get("as_of") and 0 <= (clock() - datetime.fromisoformat(pref["as_of"])).total_seconds() < 14 * 86400:

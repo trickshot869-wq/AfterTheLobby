@@ -67,13 +67,28 @@ players:
   tjino: [tjino, tjinofn, tjino9]
   pablo: [pablo, pablowingu]
   acorn: [acorn, acornfn]
-  josh: [josh, joshfn]
+  josh: [josh, joshfn, joshreyli]
   bugha: [bugha]
   reet: [reet, reetlol]
   khanada: [khanada, khanada_]
   cold: [coldfn, coldfv]
-  pollo: [pollo]
+  pollo: [pollo, pollofn6]
   lacy: [lacy]
   faxuty: [faxuty]
   coachboop: [coachboop]
   aussieantics: [aussieantics]
+
+x_watch:
+  PeterbotFN: peterbot
+  venofn: veno
+  kbmrapid: rapid
+  Clix: clix
+  Tjino9: tjino
+  PabloWingu: pablo
+  Acornfn: acorn
+  Joshreyli: josh
+  Bugha: bugha
+  Reetlol: reet
+  Khanada: khanada
+  coldfv: cold
+  Pollofn6: pollo
