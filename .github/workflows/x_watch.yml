@@ -1,7 +1,5 @@
 name: ATL Fortnite X watch
 on:
-  push:
-    branches: [codex/atl-cloud-watch]
   schedule:
     - cron: "8,38 * * * *"
   workflow_dispatch:
@@ -15,7 +13,7 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'push'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
