@@ -1,0 +1,38 @@
+name: Cloud source checks
+on:
+  push:
+    branches: [codex/atl-cloud-watch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install requests PyYAML
+      - id: probe
+        run: |
+          python - <<'PY'
+          import os,re,requests
+          urls=dict(embed="https://publish.twitter.com/oembed?url=https://twitter.com/PeterbotFN/status/2132328785814983071",
+                    article="https://fortnitepost.com/article/499643292",
+                    timeline="https://syndication.twitter.com/srv/timeline-profile/screen-name/PeterbotFN",
+                    news="https://news.google.com/rss/search?q=PeterbotFN+Fortnite&hl=en-US&gl=US&ceid=US:en",
+                    sotwe="https://www.sotwe.com/PeterbotFN",
+                    rss="https://nitter.net/PeterbotFN/rss",
+                    feed="https://fortnitepost.com/rss.xml",
+                    social="https://www.reddit.com/r/FortniteCompetitive/new.rss",
+                    search="https://www.bing.com/search?format=rss&q=site%3Ax.com%2FPeterbotFN%2Fstatus")
+          out=[]
+          for key,url in urls.items():
+              try:
+                  r=requests.get(url,timeout=6)
+                  out.append(f"{key} {r.status_code} {r.text.count('/status/')} {r.text.count('t.co/')} {r.text.count('<item>')} {int('2132328785814983071' in r.text)}")
+              except Exception:
+                  out.append(key+" error")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f: print("result="+", ".join(out),file=f)
+          PY
+      - name: ${{ steps.probe.outputs.result }}
+        run: echo done
