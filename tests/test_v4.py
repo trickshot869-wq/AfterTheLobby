@@ -208,6 +208,13 @@ class V4Tests(unittest.TestCase):
                 with self.assertRaises(SkipClip):
                     audit_render("export", draft)
 
+    def test_wrong_game_rejected_before_model_review(self):
+        draft = checked_draft(clip("counter_strike", "PGL"), copy(), True, ())
+        draft.headline = "CS2 clutch"
+        draft.x_text = "Clix wins a Fortnite match with 20 eliminations."
+        with self.assertRaisesRegex(SkipClip, "copy refers to another game"):
+            audit_render(None, draft)
+
     def test_dry_run_is_read_only(self):
         upload = self.setup_clip()
         main.run_pipeline(True)
