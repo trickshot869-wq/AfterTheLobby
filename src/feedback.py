@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 from statistics import median
+from zoneinfo import ZoneInfo
 import math
 import re
 
@@ -25,11 +26,20 @@ def signals(rows):
         lane = p.get("lane")
         if lane not in LANES:
             continue
-        actions = sum(m.get(k, 0) for k in ("reactions", "comments", "reposts"))
+        actions = sum((m.get(k) or 0) for k in ("reactions", "comments", "reposts"))
         # Smooth tiny samples. A huge post contributes only one observation to a median.
         value = math.log1p(views) + min(0.5, 10 * actions / (views + 50))
         groups["all"].append(value)
         groups[lane].append(value)
+        if p.get("duration"):
+            length = "short" if p["duration"] <= 15 else "long"
+            groups["duration:" + length].append(value)
+        if p.get("sent"):
+            hour = datetime.fromisoformat(p["sent"]).astimezone(ZoneInfo("America/New_York")).hour
+            groups["hour:" + str(hour // 6 * 6)].append(value)
+        if p.get("story_id"):
+            groups["roster-linked"].append(value)
+        groups["caption:" + ("question" if "?" in p.get("text", "") else "statement")].append(value)
         creator = (p.get("creator") or "").casefold()
         if re.fullmatch("[a-z0-9_]{2,30}", creator):
             groups["creator:" + creator].append(value)
@@ -42,7 +52,7 @@ def signals(rows):
 
 def main(root=ROOT, check=False):
     ledger = json.loads((root/"state/deliveries.json").read_text(encoding="utf8"))
-    posts = list(snapshot(ledger))
+    posts = [p for p in snapshot(ledger) if p["channel"] == "x"]
     if not posts or not any(p["updated"] and "impressions" in p["metrics"] for p in posts):
         raise RuntimeError("No refreshed X impressions returned. Keeping prior preferences.")
     weights = signals(posts)

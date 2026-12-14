@@ -46,6 +46,7 @@ def snapshot(receipts):
                     receipt = by_id.get(receipt_key(node["id"]), {})
                     yield dict(channel=channel, game=receipt.get("game", "unclassified"),
                                creator=receipt.get("creator"), kind=receipt.get("kind"), lane=receipt.get("lane"),
+                               duration=receipt.get("duration"), story_id=receipt.get("story_id"),
                                url=node.get("externalLink"), text=node["text"], sent=node["sentAt"],
                                age_hours=round(age, 2), updated=node.get("metricsUpdatedAt"),
                                metrics={m["type"]: m["value"] for m in node.get("metrics") or []})

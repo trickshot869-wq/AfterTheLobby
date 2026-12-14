@@ -42,6 +42,7 @@ def run_pipeline(dry_run: bool = False) -> None:
     watermark = config["brand"]["watermark_text"]
     work_dir = ROOT / "tmp_media"
     errors = 0
+    best = None
     recent = tuple(r["opener"] for r in ledger.recent()[-12:])
     attempts = 0
     for cand in candidates:
@@ -58,18 +59,19 @@ def run_pipeline(dry_run: bool = False) -> None:
             slug = cand.item_id.replace(":", "_")
             video = download_clip(cand.url, work_dir / "raw", slug)
             draft = select_highlight(cand, video, recent, cfg["max_duration"])
+            if draft.story_id and any(r.get("story_id") == draft.story_id for r in ledger.recent()):
+                raise SkipClip("already covered this report")
             media_file = render_vertical_reel(
                 video, work_dir / "rendered" / f"{slug}_reel.mp4",
                 draft.headline, watermark, max_duration=draft.end - draft.start, start=draft.start,
             )
             audit_render(media_file, draft)
-            media_type = "video"
-            print(f"Approved {cand.game_key} score={draft.quality} cut={draft.start}-{draft.end}")
-            if dry_run:
-                print(json.dumps(dict(item=cand.item_id, verified=draft.verified,
-                                      game=cand.game_label, file=str(media_file))))
-                return
-            public_url = upload_media(media_file, resource_type=media_type)
+            # A famous creator can turn out to have only gameplay. Review other
+            # categories before spending a scarce slot on a Fortnite play.
+            if best is None or draft.lane != "fortnite_play" or draft.quality > best[1].quality:
+                best = cand, draft, media_file
+            if draft.lane != "fortnite_play":
+                break
         except SkipClip as exc:
             print(f"Editorial pass: {exc}")
             continue
@@ -78,6 +80,15 @@ def run_pipeline(dry_run: bool = False) -> None:
             print(f"Skipping {cand.item_id}: {type(exc).__name__}")
             continue
 
+    if best:
+        cand, draft, media_file = best
+        print(f"Approved {draft.lane} score={draft.quality} cut={draft.start}-{draft.end}")
+        if dry_run:
+            print(json.dumps(dict(item=cand.item_id, verified=draft.verified,
+                                  game=cand.game_label, file=str(media_file))))
+            return
+        media_type = "video"
+        public_url = upload_media(media_file, resource_type=media_type)
         # Never submit another candidate after a mutation, even on an ambiguous timeout.
         saved = False
         failed = []
@@ -85,7 +96,8 @@ def run_pipeline(dry_run: bool = False) -> None:
             to_draft = k == "ig" or not cfg["x_auto_publish"] or not draft.verified
             ok = ledger.submit(k, channels[k], cand.item_id, cand.game_key, "clip",
                                draft.x_text if k == "x" else draft.ig_caption,
-                               public_url, media_type, to_draft, cand.creator, opener(draft.x_text))
+                               public_url, media_type, to_draft, cand.creator, opener(draft.x_text),
+                               draft.lane, draft.story_id, round(draft.end - draft.start, 2))
             if not ok:
                 failed.append(k)
             if not saved and ledger.has(cand.item_id, k):

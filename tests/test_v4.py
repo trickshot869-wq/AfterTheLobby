@@ -26,7 +26,7 @@ def clip(game="fortnite", creator="Clix"):
 
 
 def copy():
-    return dict(headline="Last second save", x_text="Clix resets the wall just in time.",
+    return dict(format="play", headline="Last second save", x_text="Clix resets the wall just in time.",
                 ig_caption="Watch the reset. #Fortnite", visual_match=True, verified=True,
                 verification_notes="0:04 wall is reset")
 
@@ -89,7 +89,7 @@ class V4Tests(unittest.TestCase):
         self.now += timedelta(hours=1)
         self.send("2", "counter_strike", "pgl")
         ranked = self.ledger.rank([clip("counter_strike", "PGL"), clip("league_of_legends"), clip()])
-        self.assertEqual([c.game_key for c in ranked], ["fortnite", "league_of_legends"])
+        self.assertEqual([c.game_key for c in ranked], ["league_of_legends", "fortnite"])
 
     def test_rejection_and_ambiguous_timeout(self):
         self.ledger.cfg.update(x_clip_max=12)

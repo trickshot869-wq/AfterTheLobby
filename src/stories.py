@@ -38,10 +38,11 @@ def collect(xml, previous, aliases, now):
             date = parsedate_to_datetime(item.findtext("pubDate", "")).astimezone(timezone.utc)
         except (TypeError, ValueError, OverflowError):
             continue
+        stories.pop(link, None)  # Re-evaluate corrected headlines.
         title = " ".join(item.findtext("title", "").split())[:200]
         text = title + " " + item.findtext("description", "")[:600]
         players = names(text, aliases)
-        if not TOPIC.search(text) or not (players or ROSTER.search(text) or "fncs" in text.lower()):
+        if not TOPIC.search(text) or not (players or re.search(r"\b(fncs|esports|competitive|rosters?|scrims?)\b", title, re.I)):
             continue
         stories[link] = dict(at=date.isoformat(), url=link, title=title, players=players,
                              topic="roster" if ROSTER.search(text) else "competition")

@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from src.stories import classify, recent
 from src.publish_buffer import create_post, BufferRejected
 
 
@@ -26,6 +27,16 @@ class Ledger:
         self.path = root / "state" / "deliveries.json"
         self.cfg = config["publishing"]
         self.clock = clock
+        self.aliases = config.get("players", {})
+        def state(name, default):
+            path = root / "state" / name
+            return json.loads(path.read_text(encoding="utf8")) if path.exists() else default
+
+        self.leads = recent(state("stories.json", []), clock())
+        pref = state("preferences.json", {})
+        self.weights = {}
+        if pref.get("as_of") and 0 <= (clock() - datetime.fromisoformat(pref["as_of"])).total_seconds() < 14 * 86400:
+            self.weights = pref["weights"]
         self.zone = ZoneInfo(self.cfg["timezone"])
         rows = json.loads(self.path.read_text(encoding="utf8")) if self.path.exists() else []
         self.rows = [r for r in rows if self.age(r) < 31 * 86400]
@@ -67,7 +78,7 @@ class Ledger:
 
     def rank(self, candidates):
         history = self.recent()
-        counts = Counter(r["game"] for r in history)
+        counts = Counter(r.get("lane", r["game"]) for r in history)
         targets = self.cfg["game_targets"]
 
         streak = [r for r in history if self.age(r) < 6 * 3600]
@@ -81,17 +92,42 @@ class Ledger:
                     return False
             return True
 
-        # Stable sort preserves the discovery velocity ranking within each game.
-        return sorted((c for c in candidates if allowed(c)),
-                      key=lambda c: counts[c.game_key] - targets[c.game_key] * (len(history) + 1))
+        def priority(c):
+            lane = classify(c, self.leads, self.aliases)
+            creator = c.creator.casefold()
+            factor = self.weights.get(lane, 1) * self.weights.get("creator:" + creator, 1)
+            factor = max(0.8, min(1.2, factor))
+            target = targets[lane] * factor * (1 + len(history))
+            boost = 0.4 if creator == "caedrel" else 0
+            if lane == "fortnite_story" and self.aliases and c.extra.get("leads"):
+                boost += self.weights.get("roster-linked", 1) - 1
+            if c.extra.get("leads"):
+                boost += 0.35
+                if any(player in c.title.casefold() for s in c.extra["leads"] for player in s["players"]):
+                    boost += 0.25
+            return target - counts[lane] + boost
+
+        # Give each category a turn before reviewing more from the same one.
+        pool = sorted((c for c in candidates if allowed(c)), key=priority, reverse=True)
+        first, more, seen = [], [], set()
+        for c in pool:
+            lane = classify(c, self.leads, self.aliases)
+            (more if lane in seen else first).append(c)
+            seen.add(lane)
+        return first + more
 
     def submit(self, channel, channel_id, item, game, kind, text, url, media, draft,
-               creator="", opener=""):
+               creator="", opener="", lane="", story_id="", duration=None):
         if self.has(item, channel) or not self.available(channel, kind):
             return False
         row = dict(at=self.clock().isoformat(), item=item, channel=channel, game=game,
                    kind=kind, creator=creator.casefold(), opener="" if draft else opener, draft=draft,
                    status="unknown")
+        if lane:
+            row["lane"] = lane
+            row["duration"] = duration
+        if story_id:
+            row["story_id"] = story_id
         self.rows.append(row)
         self.save()
         try:
