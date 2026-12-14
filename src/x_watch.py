@@ -32,7 +32,8 @@ def verify(link, config, now):
     handle, sid = resolve(link)
     watched = {k.lower(): v for k, v in config["x_watch"].items()}
     actor = watched.get(handle.lower())
-    if not actor:
+    reporter = handle.lower() in {"userisstack", "fncompreport"}
+    if not actor and not reporter:
         raise ValueError("Unwatched account")
     stamp = datetime.fromtimestamp(((int(sid) >> 22) + 1288834974657) / 1000, timezone.utc)
     if not timedelta(0) <= now - stamp < timedelta(days=7):
@@ -53,7 +54,11 @@ def verify(link, config, now):
     if SPAM.search(text) or text.strip().startswith("RT @"):
         return None
     others = set(names(text, config["players"])) - {actor}
-    if ROSTER.search(text) or MOVE.search(text) or len(others) >= 2:
+    if reporter:
+        if len(others) < 2:
+            return None
+        topic = "report"
+    elif ROSTER.search(text) or MOVE.search(text) or len(others) >= 2:
         topic = "roster lead"
     elif REACTION.search(text) or others:
         topic = "interaction"
@@ -61,7 +66,7 @@ def verify(link, config, now):
         return None
     return dict(at=stamp.isoformat(), url=f"https://x.com/{original[1]}/status/{sid}",
                 title=f"Unconfirmed X {topic} from @{original[1]}", topic=topic,
-                players=sorted(others | {actor}))
+                players=sorted(others | ({actor} if actor else set())))
 
 
 def ingest(links, root=ROOT):
@@ -70,19 +75,24 @@ def ingest(links, root=ROOT):
     path = root / "state/x_leads.json"
     prior = json.loads(path.read_text(encoding="utf8")) if path.exists() else []
     rows = {s["url"].split("/")[-1]: s for s in recent(prior, now)}
+    added = 0
     for link in links:
+        if link.split("/")[-1] in rows:
+            continue
         try:
             row = verify(link, cfg, now)
         except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
             print("Skipped link:", type(exc).__name__, str(exc)[:120])
             continue
         if row:
+            added += 1
             rows[row["url"].split("/")[-1]] = row
             print(row["url"], row["topic"])
     current = sorted(rows.values(), key=lambda s: s["at"], reverse=True)[:80]
     if current != prior:
         path.write_text(json.dumps(current, indent=2) + "\n", encoding="utf8")
     print(len(current), "active X leads")
+    return added
 
 
 if __name__ == "__main__":

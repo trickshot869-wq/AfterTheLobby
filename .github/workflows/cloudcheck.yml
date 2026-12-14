@@ -13,20 +13,7 @@ jobs:
           persist-credentials: false
       - run: pip install requests PyYAML
       - id: probe
-        run: |
-          python - <<'PY'
-          import os,re,requests
-          import yaml
-          urls={h:f"https://api.fxtwitter.com/2/profile/{h}/statuses?count=30&with_replies=1" for h in yaml.safe_load(open("config.yaml"))["x_watch"]}
-          urls["report"]="https://publish.twitter.com/oembed?url=https://twitter.com/userisstack/status/2132330561188364559"
-          out=[]
-          for key,url in urls.items():
-              try:
-                  r=requests.get(url,timeout=6,headers={"User-Agent":"AfterTheLobby/4.2 RSS reader"})
-                  out.append(f"{key} {r.status_code} {r.text.count('/status/')} {r.text.count('t.co/')} {r.text.count('<item>')} {int('2132328785814983071' in r.text)}")
-              except Exception:
-                  out.append(key+" error")
-          with open(os.environ["GITHUB_OUTPUT"],"a") as f: print("result="+", ".join(out),file=f)
-          PY
-      - name: ${{ steps.probe.outputs.result }}
+        run: python -m src.cloud_watch
+      - name: ${{ steps.probe.outputs.coverage }}
+        if: always()
         run: echo done
