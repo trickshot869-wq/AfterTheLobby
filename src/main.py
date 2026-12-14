@@ -11,16 +11,11 @@ from pathlib import Path
 import yaml
 
 from src.discover import discover_all, load_state, save_state
-from src.edit_media import download_clip, render_meme_card, render_vertical_reel
+from src.edit_media import download_clip, render_vertical_reel
 from src.host_media import upload_media
 from src.publish_buffer import list_channels
 from src.delivery import Ledger, instagram_channel
-from src.verify import opener
-from src.verify import (
-    draft_and_verify_with_gemini,
-    fetch_liquipedia_recent_changes,
-    fetch_pandascore_matches,
-)
+from src.verify import opener, select_highlight, audit_render, SkipClip
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -46,12 +41,14 @@ def run_pipeline(dry_run: bool = False) -> None:
         candidates = discovered
     watermark = config["brand"]["watermark_text"]
     work_dir = ROOT / "tmp_media"
-    context_cache = {}
+    errors = 0
     recent = tuple(r["opener"] for r in ledger.recent()[-12:])
     attempts = 0
     for cand in candidates:
         if attempts >= cfg["max_candidates_per_run"]:
             break
+        if cand.source != "twitch_clip" or cand.kind != "clip":
+            continue
         if any(ledger.has(cand.item_id, k) for k in channels):
             continue
         if attempts:
@@ -59,35 +56,25 @@ def run_pipeline(dry_run: bool = False) -> None:
         attempts += 1
         try:
             slug = cand.item_id.replace(":", "_")
-            video = download_clip(cand.url, work_dir / "raw", slug) if cand.kind == "clip" else None
-            if cand.game_key not in context_cache:
-                game = config["games"][cand.game_key]
-                context_cache[cand.game_key] = (
-                    fetch_pandascore_matches(game.get("pandascore_slug")),
-                    fetch_liquipedia_recent_changes(game.get("liquipedia_wiki")),
-                )
-            draft = draft_and_verify_with_gemini(
-                cand, *context_cache[cand.game_key], brand_handle=watermark, video=video,
-                duration=cfg["max_duration"], recent=recent,
+            video = download_clip(cand.url, work_dir / "raw", slug)
+            draft = select_highlight(cand, video, recent, cfg["max_duration"])
+            media_file = render_vertical_reel(
+                video, work_dir / "rendered" / f"{slug}_reel.mp4",
+                draft.headline, watermark, max_duration=draft.end - draft.start, start=draft.start,
             )
-            if video:
-                media_file = render_vertical_reel(
-                    video, work_dir / "rendered" / f"{slug}_reel.mp4",
-                    draft.headline, watermark, max_duration=cfg["max_duration"],
-                )
-                media_type = "video"
-            else:
-                media_file = render_meme_card(
-                    work_dir / "rendered" / f"{slug}_card.png", cand.game_label,
-                    draft.headline, f"Via {cand.creator}", watermark,
-                )
-                media_type = "image"
+            audit_render(media_file, draft)
+            media_type = "video"
+            print(f"Approved {cand.game_key} score={draft.quality} cut={draft.start}-{draft.end}")
             if dry_run:
                 print(json.dumps(dict(item=cand.item_id, verified=draft.verified,
                                       game=cand.game_label, file=str(media_file))))
                 return
             public_url = upload_media(media_file, resource_type=media_type)
+        except SkipClip as exc:
+            print(f"Editorial pass: {exc}")
+            continue
         except Exception as exc:
+            errors += 1
             print(f"Skipping {cand.item_id}: {type(exc).__name__}")
             continue
 
@@ -111,9 +98,9 @@ def run_pipeline(dry_run: bool = False) -> None:
         if failed:
             raise RuntimeError(f"Check Buffer receipts for {failed}")
         return
-    if attempts:
+    if errors:
         raise RuntimeError("No reviewed candidate passed. Check the download, model and caption checks.")
-    print("No eligible new candidates.")
+    print("No qualifying highlight. No submission.")
 
 
 def main() -> None:

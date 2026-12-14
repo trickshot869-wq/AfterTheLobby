@@ -67,7 +67,8 @@ def render_vertical_reel(
     output_video: Path,
     headline: str,
     watermark: str = "@afterthelobbygg",
-    max_duration: int = 25,
+    max_duration: float = 25,
+    start: float = 0,
 ) -> Path:
     """Convert a 16:9 gameplay clip into a 1080x1920 vertical Reel with blurred bg + text."""
     output_video.parent.mkdir(parents=True, exist_ok=True)
@@ -86,6 +87,7 @@ def render_vertical_reel(
         [
             "ffmpeg",
             "-y",
+            "-ss", str(start),
             "-i",
             str(input_video),
             "-i",

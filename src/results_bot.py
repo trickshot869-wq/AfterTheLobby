@@ -97,6 +97,8 @@ def run_results_bot(dry_run: bool = False) -> None:
                 continue
             if not dry_run and (not pending or not available.intersection(pending)):
                 continue
+            if (m.get("tournament") or {}).get("tier") not in config["publishing"]["result_tiers"]:
+                continue
             opponents = m.get("opponents") or []
             results = m.get("results") or []
             if (len(opponents) != 2 or len(results) != 2

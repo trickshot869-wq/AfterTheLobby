@@ -11,9 +11,10 @@ publishing:
   instagram_enabled: false
   reddit_drafts: false
   timezone: America/New_York
-  x_daily_max: 18
-  x_clip_max: 12
-  x_result_max: 6
+  x_daily_max: 2
+  x_clip_max: 2
+  x_result_max: 1
+  result_tiers: ["s", "a"]
   ig_daily_max: 5
   ig_clip_max: 3
   ig_result_max: 2
@@ -29,7 +30,7 @@ publishing:
     counter_strike: 0.40
     fortnite: 0.35
     league_of_legends: 0.25
-  min_clip_views: 5
+  min_clip_views: 30
   lookback_minutes: 60
   dedup_window_seconds: 120
 

@@ -17,7 +17,7 @@ from src.delivery import Ledger, receipt_key
 from src.discover import CandidateItem
 from src.engagement import snapshot, summarize
 from src.publish_buffer import create_post
-from src.verify import checked_draft, draft_and_verify_with_gemini
+from src.verify import checked_draft, select_highlight
 
 
 def clip(game="fortnite", creator="Clix"):
@@ -80,10 +80,11 @@ class V4Tests(unittest.TestCase):
         self.send()
         self.now += timedelta(minutes=60)
         self.assertFalse(self.ledger.available("x", "clip"))
-        self.now += timedelta(minutes=60)
+        self.now += timedelta(hours=11)
         self.assertTrue(self.ledger.available("x", "clip"))
 
     def test_mix_and_streak(self):
+        self.ledger.cfg.update(x_clip_max=12, x_daily_max=18)
         self.send("1", "counter_strike", "pgl")
         self.now += timedelta(hours=1)
         self.send("2", "counter_strike", "pgl")
@@ -91,6 +92,7 @@ class V4Tests(unittest.TestCase):
         self.assertEqual([c.game_key for c in ranked], ["fortnite", "league_of_legends"])
 
     def test_rejection_and_ambiguous_timeout(self):
+        self.ledger.cfg.update(x_clip_max=12)
         self.gql.return_value = {"createPost": {"message": "rejected"}}
         self.assertFalse(self.send())
         self.assertFalse(self.ledger.has("a", "x"))
@@ -122,11 +124,11 @@ class V4Tests(unittest.TestCase):
     def test_real_preview_and_mock_review(self, post):
         path = self.root / "sample.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=15",
-                        "-f", "lavfi", "-i", "sine=frequency=440", "-t", "2", "-c:v", "libx264",
+                        "-f", "lavfi", "-i", "sine=frequency=440", "-t", "6", "-c:v", "libx264",
                         "-c:a", "aac", str(path)], check=True)
         post.return_value.json.return_value = {"candidates": [{"content": {"parts": [
-            {"text": json.dumps(copy())}]}}]}
-        draft = draft_and_verify_with_gemini(clip(), [], [], video=path, duration=1)
+            {"text": json.dumps(dict(copy(), publish=True, start=0, end=6, payoff=4,scores=dict(impact=30,payoff=19,stakes=14,clarity=14,presentation=9,accuracy=10)))}]}}]}
+        draft = select_highlight(clip(), path, (), 25)
         self.assertTrue(draft.verified)
         self.assertTrue(draft.x_text.endswith("Via Clix"))
         data = post.call_args.kwargs["json"]["contents"][0]["parts"][0]["inlineData"]
@@ -136,15 +138,15 @@ class V4Tests(unittest.TestCase):
         streams = json.loads(subprocess.check_output(
             ["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(preview)]))["streams"]
         self.assertEqual({s["codec_type"] for s in streams}, {"video", "audio"})
-        self.assertLessEqual(float(streams[0]["duration"]), 1.05)
+        self.assertLessEqual(float(streams[0]["duration"]), 6.05)
 
     def setup_clip(self):
         self.enterContext(patch.object(main, "ROOT", self.root))
-        for fn in ("fetch_pandascore_matches", "fetch_liquipedia_recent_changes",
+        for fn in ("audit_render",
                    "download_clip", "render_vertical_reel"):
             self.enterContext(patch.object(main, fn))
         self.enterContext(patch.object(main, "discover_all", return_value=[clip()]))
-        self.enterContext(patch.object(main, "draft_and_verify_with_gemini",
+        self.enterContext(patch.object(main, "select_highlight",
                                        return_value=checked_draft(clip(), copy(), True, ())))
         return self.enterContext(patch.object(main, "upload_media", return_value="https://example.org/a"))
 
@@ -179,7 +181,7 @@ class V4Tests(unittest.TestCase):
     def test_result_partial_success_and_retry(self):
         self.enable_ig()
         self.enterContext(patch.object(results_bot, "ROOT", self.root))
-        match = dict(id=123, status="finished", end_at=datetime.now(timezone.utc).isoformat(),
+        match = dict(id=123, tournament={"tier":"s"}, status="finished", end_at=datetime.now(timezone.utc).isoformat(),
                      opponents=[{"opponent": {"id": i, "name": str(i)}} for i in [1, 2]],
                      results=[{"team_id": 1, "score": 2}, {"team_id": 2, "score": 1}])
         stale = dict(match, id=1, end_at="2020-01-01T10:00:00Z")
