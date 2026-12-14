@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from src.stories import classify, recent
+from src.stories import classify, recent, names
 from src.publish_buffer import create_post, BufferRejected
 
 
@@ -57,20 +57,44 @@ class Ledger:
         return any(r["item"] == item and r["channel"] == channel
                    and r["status"] != "rejected" for r in self.rows)
 
-    def available(self, channel, kind):
+    def breaking_leads(self):
+        used = {r.get("story_id") for r in self.recent()}
+        return [s for s in self.leads if s["topic"] in ("roster", "roster lead")
+                and len(s["players"]) >= 2 and 0 <= self.age(s) < 12 * 3600
+                and s["url"].split("/")[-1] not in used]
+
+    def breaking_ok(self, draft):
+        if (draft.lane != "fortnite_story" or draft.quality < 93 or not draft.verified
+                or draft.roster_change is not True or not draft.story_id):
+            return False
+        people = set(names(draft.x_text.split("\n\nVia ")[0], self.aliases))
+        for lead in self.breaking_leads():
+            shared = people.intersection(lead["players"])
+            if lead["url"].split("/")[-1] != draft.story_id or len(shared) < 2:
+                continue
+            return not any(len(shared.intersection(r.get("roster_players", []))) >= 2
+                           for r in self.recent() if self.age(r) < 86400)
+        return False
+
+    def available(self, channel, kind, *, extra=False):
         rows = [r for r in self.rows if r["channel"] == channel]
         if sum(self.age(r) < 30 * 86400 for r in rows) >= self.cfg["monthly_submission_limit"]:
             return False
         local = self.clock().astimezone(self.zone)
         today = local.date()
         daily = [r for r in rows if datetime.fromisoformat(r["at"]).astimezone(self.zone).date() == today]
-        if len(daily) >= self.cfg[channel + "_daily_max"]:
+        if extra:
+            if (channel != "x" or kind != "clip" or self.cfg.get("x_roster_extra") != 1
+                    or len(daily) != self.cfg["x_daily_max"] or any(r.get("extra") for r in daily)
+                    or not self.breaking_leads()):
+                return False
+        elif len(daily) >= self.cfg[channel + "_daily_max"]:
             return False
         limit = self.cfg[channel + "_" + kind + "_max"]
         if kind == "clip":
             # Release slots gradually. Unused slots remain available later in the day.
             limit = min(limit, 1 + (local.hour * 60 + local.minute) * limit // 1440)
-        if sum(r["kind"] == kind for r in daily) >= limit:
+        if not extra and sum(r["kind"] == kind for r in daily) >= limit:
             return False
         gap = self.cfg[channel + "_min_spacing_minutes"] * 60
         return not any(self.age(r) < gap and r["status"] != "rejected" for r in rows)
@@ -120,8 +144,12 @@ class Ledger:
         return first + more
 
     def submit(self, channel, channel_id, item, game, kind, text, url, media, draft,
-               creator="", opener="", lane="", story_id="", duration=None):
-        if self.has(item, channel) or not self.available(channel, kind):
+               creator="", opener="", lane="", story_id="", duration=None, *, exception=None):
+        if exception is not None and (draft or game != "fortnite" or lane != exception.lane
+                or item != exception.candidate.item_id or story_id != exception.story_id
+                or text != exception.x_text or not self.breaking_ok(exception)):
+            return False
+        if self.has(item, channel) or not self.available(channel, kind, extra=exception is not None):
             return False
         row = dict(at=self.clock().isoformat(), item=item, channel=channel, game=game,
                    kind=kind, creator=creator.casefold(), opener="" if draft else opener, draft=draft,
@@ -131,6 +159,10 @@ class Ledger:
             row["duration"] = duration
         if story_id:
             row["story_id"] = story_id
+        if lane == "fortnite_story":
+            row["roster_players"] = names(text.split("\n\nVia ")[0], self.aliases)
+        if exception is not None:
+            row["extra"] = True
         self.rows.append(row)
         self.save()
         try:

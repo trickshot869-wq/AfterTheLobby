@@ -9,7 +9,7 @@ import requests
 import yaml
 
 from src.stories import ROOT, names, recent
-from src.x_watch import ingest, MOVE, REACTION, ROSTER, STATUS
+from src.x_watch import ingest, MOVE, REACTION, ROSTER, STATUS, RESULT, SPAM
 
 HEADERS = {"User-Agent": "AfterTheLobby/4.2 RSS reader"}
 
@@ -36,6 +36,9 @@ def timeline(handle, cfg):
                     continue
                 owned += 1
                 text = p.get("text") or ""
+                if SPAM.search(text) or (RESULT.search(text) and not REACTION.search(text)
+                                         and not ROSTER.search(text)):
+                    continue
                 if (ROSTER.search(text) or MOVE.search(text) or REACTION.search(text)
                         or set(names(text, cfg["players"])) - {cfg["x_watch"][handle]}):
                     links.append(f"https://x.com/{handle}/status/{match[2]}")
@@ -73,7 +76,10 @@ def run(root=ROOT):
     links = {link for _, batch in results for link in batch}
     cited = set(citations(stories, cfg))
     ordered = sorted(links | cited, key=lambda u: int(u.split("/")[-1]), reverse=True)
-    added = ingest(ordered[:40], root)
+    path = root/"state/x_leads.json"
+    known = {s["url"].split("/")[-1] for s in json.loads(path.read_text(encoding="utf8"))} if path.exists() else set()
+    pending = [u for u in ordered if u.split("/")[-1] not in known]
+    added = ingest(pending[:40], root)
     summary = f"{len(online)}/{len(handles)} timelines, {len(links)} candidates, {len(cited)} citations, {added} new"
     print(summary, online)
     if len(online) < len(handles):

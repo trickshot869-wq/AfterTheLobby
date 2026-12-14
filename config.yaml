@@ -12,6 +12,7 @@ publishing:
   reddit_drafts: false
   timezone: America/New_York
   x_daily_max: 2
+  x_roster_extra: 1
   x_clip_max: 2
   x_result_max: 1
   result_tiers: ["s", "a"]

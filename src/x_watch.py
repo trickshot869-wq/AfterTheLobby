@@ -16,6 +16,8 @@ STATUS = re.compile(r"https://(?:www\.)?(?:x|twitter)\.com/(\w{1,15})/status/(\d
 MOVE = re.compile(r"\b(lft|lf[12d]|looking for|free agent|team(?:mate)?s?|playing with|signed|replac\w*|parted ways|dropped|split|w/|disband\w*)\b", re.I)
 REACTION = re.compile(r"\b(snak\w*|beef|scrims?|drama|blocked|kicked|lied|house|betray\w*|moving|na east|nae|left me|explain\w*|response|respond\w*|never told)\b", re.I)
 SPAM = re.compile(r"\b(giveaway|gambl\w*|casino|slots?|betting|sponsored|crypto|promo|raffle)\b|#ad\b", re.I)
+LOOKING = re.compile(r"\b(lft|lf[12dt]|looking for|free agent|need [12])\b", re.I)
+RESULT = re.compile(r"\b(\d+(st|nd|rd|th)|placed|earned|earnings)\b", re.I)
 
 
 def resolve(link):
@@ -58,6 +60,10 @@ def verify(link, config, now):
         if len(others) < 2:
             return None
         topic = "report"
+    elif LOOKING.search(text):
+        topic = "team search"
+    elif RESULT.search(text) and not REACTION.search(text) and not ROSTER.search(text):
+        return None
     elif ROSTER.search(text) or MOVE.search(text) or len(others) >= 2:
         topic = "roster lead"
     elif REACTION.search(text) or others:

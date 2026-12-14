@@ -29,6 +29,10 @@ def run_pipeline(dry_run: bool = False) -> None:
     ledger = Ledger(ROOT, config)
     channels = {"x": os.getenv("BUFFER_X_CHANNEL_ID", "").strip(), "ig": instagram_channel(config)}
     available = [k for k, channel in channels.items() if channel and ledger.available(k, "clip")]
+    breaking = bool(channels["x"] and cfg["x_auto_publish"] and "x" not in available
+                    and ledger.available("x", "clip", extra=True))
+    if breaking:
+        available = ["x"]
     if not dry_run and not any(channels.values()):
         raise ValueError("Missing Buffer channel IDs")
     if not dry_run and not available:
@@ -37,6 +41,10 @@ def run_pipeline(dry_run: bool = False) -> None:
 
     discovered = discover_all(config, state)
     candidates = ledger.rank(discovered)
+    if breaking:
+        fresh = ledger.breaking_leads()
+        candidates = [c for c in candidates if c.game_key == "fortnite"
+                      and any(s in fresh for s in c.extra.get("leads", []))]
     if dry_run and not candidates:
         candidates = discovered
     watermark = config["brand"]["watermark_text"]
@@ -66,6 +74,8 @@ def run_pipeline(dry_run: bool = False) -> None:
                 draft.headline, watermark, max_duration=draft.end - draft.start, start=draft.start,
             )
             audit_render(media_file, draft)
+            if breaking and not ledger.breaking_ok(draft):
+                raise SkipClip("not a confirmed breaking roster change")
             # A famous creator can turn out to have only gameplay. Review other
             # categories before spending a scarce slot on a Fortnite play.
             if best is None or draft.lane != "fortnite_play" or draft.quality > best[1].quality:
@@ -97,7 +107,8 @@ def run_pipeline(dry_run: bool = False) -> None:
             ok = ledger.submit(k, channels[k], cand.item_id, cand.game_key, "clip",
                                draft.x_text if k == "x" else draft.ig_caption,
                                public_url, media_type, to_draft, cand.creator, opener(draft.x_text),
-                               draft.lane, draft.story_id, round(draft.end - draft.start, 2))
+                               draft.lane, draft.story_id, round(draft.end - draft.start, 2),
+                               exception=draft if breaking else None)
             if not ok:
                 failed.append(k)
             if not saved and ledger.has(cand.item_id, k):
