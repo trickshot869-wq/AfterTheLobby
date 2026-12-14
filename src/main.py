@@ -73,7 +73,7 @@ def run_pipeline(dry_run: bool = False) -> None:
             if draft.lane != "fortnite_play":
                 break
         except SkipClip as exc:
-            print(f"Editorial pass: {exc}")
+            print(f"Skipped by editor: {exc}")
             continue
         except Exception as exc:
             errors += 1

@@ -280,6 +280,15 @@ Only use a player name when an unambiguous HUD or commentary identifies that pla
 
 def audit_render(path, draft):
     """Fresh request with no source title, writer reasoning, scores or match suggestions."""
+    copy = draft.headline + "\n" + draft.x_text.split("\n\nVia ")[0]
+    terms = {
+        "fortnite": r"fortnite|fncs|victory royale|peterbot|clix|veno",
+        "counter_strike": r"counter[- ]strike(?: 2)?|cs2|cs:go|defus(?:e|es|ed|ing)",
+        "league_of_legends": r"league of legends|baron nashor|summoner's rift|pentakill",
+    }
+    for game, pattern in terms.items():
+        if game != draft.candidate.game_key and re.search(rf"\b(?:{pattern})\b", copy, re.I):
+            raise SkipClip("copy refers to another game")
     length = duration_seconds(path)
     if abs(length - (draft.end - draft.start)) > 0.25:
         raise SkipClip("truncated edit")
@@ -292,11 +301,14 @@ hearsay. A true gameplay description that misses the actual conversation fails.
 For fortnite_play reject any routine game or ordinary elimination. Watch this finished {length:.2f}s export with audio.
 Ignore the added headline and watermark as evidence. Evaluate the gameplay and speech
 first. Require a visible or audible payoff and a concrete reason fans would share it.
-Check EVERY detail of both strings against this edit. Via is source credit only.
+Check EVERY detail of both strings separately against this edit. Via is source credit only.
+First describe the actual event in evidence, including every supported number in digits.
+Return unsupported_claims as an array of all contradicted or unproven details in
+either string, even if the other string is entirely correct. Use [] only if none.
 Fail generic descriptions, misattribution, guessed names, unsupported claims, cut-off
 reactions, and anything uncertain. Game: {draft.candidate.game_label}.
 Proposed copy: {json.dumps([draft.headline, draft.x_text])}
-Return only JSON with booleans exceptional, resolved, correct_game, safe, identity_supported,
+Return only JSON with evidence, unsupported_claims, booleans exceptional, resolved, correct_game, safe, identity_supported,
 headline_supported, caption_supported, context_matches, plus evidence (specific observation
 from this edit) and payoff (numeric seconds relative to this edit). For unnamed players,
 identity_supported is true only if no unsupported attribution is implied."""
@@ -307,7 +319,10 @@ identity_supported is true only if no unsupported attribution is implied."""
         keys += ("direct_audio", "speaker_verified", "attribution_correct", "standalone_story")
     moment = verdict.get("payoff")
     evidence = verdict.get("evidence")
-    if (not all(verdict.get(k) is True for k in keys)
+    if (verdict.get("unsupported_claims") != []
+            or not all(verdict.get(k) is True for k in keys)
             or type(moment) not in (int, float) or not 0 < moment < length
             or not isinstance(evidence, str) or len(evidence.strip()) < 15):
         raise SkipClip("final edit failed independent review")
+    if not set(re.findall(r"\d+", copy)) <= set(re.findall(r"\d+", evidence)):
+        raise SkipClip("number missing from independent evidence")

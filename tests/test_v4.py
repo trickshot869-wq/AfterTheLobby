@@ -189,9 +189,19 @@ class V4Tests(unittest.TestCase):
         draft.end = 12
         fields = ["exceptional", "resolved", "correct_game", "safe", "identity_supported",
                   "headline_supported", "caption_supported", "context_matches"]
-        verdict = dict(dict.fromkeys(fields, True), payoff=10, evidence="At 10s the score changes")
+        verdict = dict(dict.fromkeys(fields, True), payoff=10, evidence="At 10s the score changes", unsupported_claims=[])
         review.return_value = verdict
         audit_render("export", draft)
+        original = draft.x_text
+        for wrong in ("CS2 defuse", "Clix wins with 20 eliminations"):
+            draft.x_text = wrong
+            with self.assertRaises(SkipClip):
+                audit_render("export", draft)
+        draft.x_text = original
+        for claims in (None, ["Unknown player"]):
+            review.return_value = dict(verdict, unsupported_claims=claims)
+            with self.assertRaises(SkipClip):
+                audit_render("export", draft)
         for key in fields:
             for invalid in (False, "true", None):
                 review.return_value = {**verdict, key: invalid}

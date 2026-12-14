@@ -54,7 +54,7 @@ games:
     label: "Fortnite"
     twitch_game_id: "33214"
     twitch_channels: ["faxuty", "coachboop", "aussieantics", "clix", "lacy", "fortnite",
-      "peterbot", "venofn", "kbmrapid", "tjino", "pablowingu", "bugha", "reetlol", "acorn", "khanada", "cold", "pollo", "stableronaldo"]
+      "peterbot", "venofn", "kbmrapid", "tjino9", "pablowingu", "bugha", "reet", "acorn", "khanada_", "coldfv", "stableronaldo"]
     subreddits: ["FortniteCompetitive"]
     liquipedia_wiki: "fortnite"
     pandascore_slug: null
@@ -70,8 +70,8 @@ players:
   josh: [josh, joshfn]
   bugha: [bugha]
   reet: [reet, reetlol]
-  khanada: [khanada]
-  cold: [coldfn]
+  khanada: [khanada, khanada_]
+  cold: [coldfn, coldfv]
   pollo: [pollo]
   lacy: [lacy]
   faxuty: [faxuty]

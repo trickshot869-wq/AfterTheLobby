@@ -28,6 +28,7 @@ class Ledger:
         self.cfg = config["publishing"]
         self.clock = clock
         self.aliases = config.get("players", {})
+
         def state(name, default):
             path = root / "state" / name
             return json.loads(path.read_text(encoding="utf8")) if path.exists() else default
@@ -100,7 +101,7 @@ class Ledger:
             target = targets[lane] * factor * (1 + len(history))
             boost = 0.4 if creator == "caedrel" else 0
             if lane == "fortnite_story" and self.aliases and c.extra.get("leads"):
-                boost += self.weights.get("roster-linked", 1) - 1
+                boost += self.weights.get("story-linked", 1) - 1
             if c.extra.get("leads"):
                 boost += 0.35
                 if any(player in c.title.casefold() for s in c.extra["leads"] for player in s["players"]):
