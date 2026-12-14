@@ -34,5 +34,17 @@
     "draft": false,
     "status": "sent",
     "receipt": "c7333e05228f315c8e594bdae6829ebebb764353eb4d535bdce4c6a0cbacb498"
+  },
+  {
+    "at": "2026-12-14T16:48:37.950753+00:00",
+    "item": "twitch:ZanyGlutenFreeAlbatrossBleedPurple-cS1_7vHGKZT_CSXY",
+    "channel": "x",
+    "game": "fortnite",
+    "kind": "clip",
+    "creator": "faxuty",
+    "opener": "the player builds",
+    "draft": false,
+    "status": "sent",
+    "receipt": "66654b468c866e7ce3b5beba7d9e0428682e010b5a9e78cc3a1c059adfb5296f"
   }
 ]
