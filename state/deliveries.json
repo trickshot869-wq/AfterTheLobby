@@ -10,5 +10,17 @@
     "draft": false,
     "status": "sent",
     "receipt": "95efc3c003253359016927de4ba9f360ba8aa7fa170b43530a4c6a461ccd0243"
+  },
+  {
+    "at": "2026-12-14T13:15:15.849030+00:00",
+    "item": "twitch:FrozenAffluentWatercressChefFrank-B0niV0KKn2OH7K3c",
+    "channel": "x",
+    "game": "league_of_legends",
+    "kind": "clip",
+    "creator": "caedrel",
+    "opener": "",
+    "draft": true,
+    "status": "draft",
+    "receipt": "0f8458a1802e63068084be7a255348b372bf64ed3eb6c6497387fb407b5350ec"
   }
 ]
