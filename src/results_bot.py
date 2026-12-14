@@ -13,7 +13,8 @@ import yaml
 
 from src.atl_rating import render_final_score_card
 from src.host_media import upload_media
-from src.publish_buffer import create_post
+from datetime import datetime, timezone
+from src.delivery import Ledger
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -35,15 +36,14 @@ def save_posted_matches(state_path: Path, match_ids: set[str], max_keep: int = 1
 def fetch_recent_finished_matches(slug: str) -> list[dict[str, Any]]:
     api_key = os.getenv("PANDASCORE_API_KEY", "").strip()
     if not api_key:
-        return []
+        raise ValueError("Missing PANDASCORE_API_KEY")
     resp = requests.get(
         f"https://api.pandascore.co/{slug}/matches/past",
         headers={"Authorization": f"Bearer {api_key}"},
         params={"sort": "-end_at", "per_page": 8},
         timeout=20,
     )
-    if resp.status_code != 200:
-        return []
+    resp.raise_for_status()
     return resp.json()
 
 
@@ -57,21 +57,52 @@ def run_results_bot(dry_run: bool = False) -> None:
     watermark = config.get("brand", {}).get("watermark_text", "@afterthelobbygg")
     out_dir = ROOT / "tmp_media" / "results"
 
+    ledger = Ledger(ROOT, config)
+    channels = {k: v for k, v in {"x": x_channel, "ig": ig_channel}.items() if v}
+    if not dry_run and not channels:
+        raise ValueError("Missing Buffer channel IDs")
+    available = {k for k in channels if ledger.available(k, "result")}
+    if not dry_run and not available:
+        print("No score slots available.")
+        return
+    # Alternate priority to avoid starving League on busy CS2 days.
+    games = ["counter_strike", "league_of_legends"]
+    last = next((r for r in reversed(ledger.rows) if r["kind"] == "result" and r["channel"] == "x"), None)
+    if last and last["game"] == games[0]:
+        games.reverse()
     sent_count = 0
-    for game_key in ("counter_strike", "league_of_legends"):
+    for game_key in games:
         gcfg = config.get("games", {}).get(game_key)
         if not gcfg or not gcfg.get("pandascore_slug"):
             continue
         matches = fetch_recent_finished_matches(gcfg["pandascore_slug"])
+        print(f"{game_key}: {len(matches)} past matches returned")
         for m in matches:
             if sent_count >= 3:
                 break
             mid = f"{game_key}:{m.get('id')}"
             if mid in posted or m.get("status") != "finished":
                 continue
+            if not m.get("id") or not m.get("end_at"):
+                continue
+            try:
+                age = (datetime.now(timezone.utc) - datetime.fromisoformat(m["end_at"])).total_seconds()
+            except (TypeError, ValueError):
+                continue
+            if not 0 <= age <= config["publishing"]["max_result_age_hours"] * 3600:
+                continue
+            pending = [k for k in channels if not ledger.has(mid, k)]
+            # Never use an IG-only slot for a new final while X is cooling down.
+            if not dry_run and "x" in pending and "x" not in available:
+                continue
+            if not dry_run and (not pending or not available.intersection(pending)):
+                continue
             opponents = m.get("opponents") or []
             results = m.get("results") or []
-            if len(opponents) < 2 or len(results) < 2:
+            if (len(opponents) != 2 or len(results) != 2
+                    or any(not (o.get("opponent") or {}).get("name") for o in opponents)
+                    or any(type(r.get("score")) is not int or r["score"] < 0 or not r.get("team_id") for r in results)
+                    or any((o["opponent"].get("id") not in {r["team_id"] for r in results}) for o in opponents)):
                 continue
 
             team_a = opponents[0]["opponent"]["name"]
@@ -79,7 +110,10 @@ def run_results_bot(dry_run: bool = False) -> None:
             scores = {r["team_id"]: int(r.get("score", 0)) for r in results}
             score_a = scores.get(opponents[0]["opponent"]["id"], 0)
             score_b = scores.get(opponents[1]["opponent"]["id"], 0)
-            if score_a == 0 and score_b == 0:
+            if score_a == score_b:
+                continue
+            winner_id = opponents[int(score_b > score_a)]["opponent"]["id"]
+            if m.get("winner_id") and m["winner_id"] != winner_id:
                 continue
 
             league = (m.get("league") or {}).get("name", "")
@@ -112,14 +146,25 @@ def run_results_bot(dry_run: bool = False) -> None:
                 continue
 
             public_url = upload_media(card_path, resource_type="image")
-            if x_channel:
-                print("Buffer X Result Card:", create_post(x_channel, x_text, public_url, "image", save_to_draft=False))
-            if ig_channel:
-                print("Buffer IG Result Card:", create_post(ig_channel, ig_caption, public_url, "image", save_to_draft=True, is_instagram=True))
-
-            posted.add(mid)
-            save_posted_matches(state_path, posted)
-            sent_count += 1
+            failed = []
+            for k in pending:
+                if k not in available:
+                    continue
+                ok = ledger.submit(k, channels[k], mid, game_key, "result",
+                                   x_text if k == "x" else ig_caption, public_url, "image",
+                                   k == "ig" or not config["publishing"]["x_auto_publish"])
+                if not ok:
+                    failed.append(k)
+            if failed:
+                raise RuntimeError(f"Check Buffer score receipts for {failed}")
+            if all(any(r["item"] == mid and r["channel"] == k
+                       and r["status"] not in ("unknown", "rejected") for r in ledger.rows)
+                   for k in channels):
+                posted.add(mid)
+                save_posted_matches(state_path, posted)
+            return
+    if not sent_count:
+        print("No new eligible finals inside the freshness window.")
 
 
 def main() -> None:

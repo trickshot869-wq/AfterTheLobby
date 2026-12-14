@@ -71,6 +71,7 @@ on:
 
 jobs:
   publish-graphic:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -80,6 +81,22 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Render & Post Branded ATL Graphic
         env:
+          ATL_NOTE: ${{ github.event.inputs.note }}
+          ATL_KAST: ${{ github.event.inputs.kast }}
+          ATL_ADR: ${{ github.event.inputs.adr }}
+          ATL_ASSISTS: ${{ github.event.inputs.assists }}
+          ATL_DEATHS: ${{ github.event.inputs.deaths }}
+          ATL_KILLS: ${{ github.event.inputs.kills }}
+          ATL_SCORE: ${{ github.event.inputs.score }}
+          ATL_OPPONENT: ${{ github.event.inputs.opponent }}
+          ATL_TEAM: ${{ github.event.inputs.team }}
+          ATL_STAT2_VAL: ${{ github.event.inputs.stat2_val }}
+          ATL_STAT1_VAL: ${{ github.event.inputs.stat1_val }}
+          ATL_NAME: ${{ github.event.inputs.name }}
+          ATL_MATCH_LABEL: ${{ github.event.inputs.match_label }}
+          ATL_EVENT: ${{ github.event.inputs.event }}
+          ATL_GAME: ${{ github.event.inputs.game }}
+          ATL_MODE: ${{ github.event.inputs.mode }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_X_CHANNEL_ID: ${{ secrets.BUFFER_X_CHANNEL_ID }}
           BUFFER_IG_CHANNEL_ID: ${{ secrets.BUFFER_IG_CHANNEL_ID }}
@@ -88,19 +105,19 @@ jobs:
           CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
         run: |
           python -m src.post_graphic \
-            --mode "${{ github.event.inputs.mode }}" \
-            --game "${{ github.event.inputs.game }}" \
-            --event "${{ github.event.inputs.event }}" \
-            --match-label "${{ github.event.inputs.match_label }}" \
-            --name "${{ github.event.inputs.name }}" \
-            --stat1-val "${{ github.event.inputs.stat1_val }}" \
-            --stat2-val "${{ github.event.inputs.stat2_val }}" \
-            --team "${{ github.event.inputs.team }}" \
-            --opponent "${{ github.event.inputs.opponent }}" \
-            --score "${{ github.event.inputs.score }}" \
-            --kills "${{ github.event.inputs.kills }}" \
-            --deaths "${{ github.event.inputs.deaths }}" \
-            --assists "${{ github.event.inputs.assists }}" \
-            --adr "${{ github.event.inputs.adr }}" \
-            --kast "${{ github.event.inputs.kast }}" \
-            --note "${{ github.event.inputs.note }}"
+            --mode "$ATL_MODE" \
+            --game "$ATL_GAME" \
+            --event "$ATL_EVENT" \
+            --match-label "$ATL_MATCH_LABEL" \
+            --name "$ATL_NAME" \
+            --stat1-val "$ATL_STAT1_VAL" \
+            --stat2-val "$ATL_STAT2_VAL" \
+            --team "$ATL_TEAM" \
+            --opponent "$ATL_OPPONENT" \
+            --score "$ATL_SCORE" \
+            --kills "$ATL_KILLS" \
+            --deaths "$ATL_DEATHS" \
+            --assists "$ATL_ASSISTS" \
+            --adr "$ATL_ADR" \
+            --kast "$ATL_KAST" \
+            --note "$ATL_NOTE"

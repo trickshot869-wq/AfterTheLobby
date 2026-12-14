@@ -111,6 +111,10 @@ def build_create_post_payload(
     return mutation, {"input": post_input}
 
 
+class BufferRejected(RuntimeError):
+    """A definitive Buffer mutation failure."""
+
+
 def create_post(
     channel_id: str,
     text: str,
@@ -127,4 +131,11 @@ def create_post(
         save_to_draft=save_to_draft,
         is_instagram=is_instagram,
     )
-    return _graphql(mutation, variables)["createPost"]
+    result = _graphql(mutation, variables)["createPost"]
+    post = result.get("post") or {}
+    if result.get("message") or post.get("status") == "error":
+        raise BufferRejected("Buffer rejected post")
+    allowed = {"draft", "needs_approval"} if save_to_draft else {"scheduled", "sending", "sent"}
+    if not isinstance(post.get("id"), str) or not post["id"] or post.get("status") not in allowed:
+        raise RuntimeError("Unexpected Buffer receipt. Check delivery manually.")
+    return result

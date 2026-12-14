@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-import boto3
 import requests
 
 
@@ -43,6 +42,8 @@ def _upload_r2(file_path: Path) -> str:
     public_base = os.getenv("R2_PUBLIC_BASE_URL", "").strip().rstrip("/")
     if not all([endpoint, access_key, secret_key, bucket, public_base]):
         raise ValueError("Missing one or more R2_* environment variables.")
+
+    import boto3
 
     s3 = boto3.client(
         "s3",

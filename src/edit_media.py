@@ -6,6 +6,7 @@ import subprocess
 import textwrap
 from pathlib import Path
 
+from src.atl_rating import _load_font
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -34,13 +35,31 @@ def download_clip(url: str, output_dir: Path, stem: str) -> Path:
     return matches[0]
 
 
-def _escape_drawtext(text: str) -> str:
-    return (
-        text.replace("\\", "\\\\")
-        .replace(":", "\\:")
-        .replace("'", "\u2019")
-        .replace("%", "\\%")
-    )
+def reel_overlay(headline: str, watermark: str, path: Path) -> None:
+    layer = Image.new("RGBA", (1080, 1920))
+    draw = ImageDraw.Draw(layer)
+    draw.rounded_rectangle((44, 255, 1036, 535), radius=28, fill=(10, 13, 26, 220))
+    draw.rounded_rectangle((80, 297, 90, 327), radius=4, fill="#69f5ce")
+    draw.text((106, 312), "AFTER THE LOBBY", font=_load_font(28, True),
+              anchor="lm", fill="#69f5ce")
+    for size in range(62, 24, -2):
+        font = _load_font(size, True)
+        lines = []
+        for word in headline.upper().split():
+            if lines and draw.textlength(lines[-1] + " " + word, font=font) <= 910:
+                lines[-1] += " " + word
+            else:
+                lines.append(word)
+        if len(lines) <= 2 and all(draw.textlength(line, font=font) <= 910 for line in lines):
+            break
+    else:
+        raise ValueError("Headline does not fit")
+    for i, line in enumerate(lines):
+        draw.text((80, 418 + (2 * i - len(lines) + 1) * 36), line,
+                  font=font, anchor="lm", fill="white")
+    draw.text((540, 1390), watermark, font=_load_font(38, True), anchor="mm",
+              stroke_width=3, stroke_fill="#101422", fill="white")
+    layer.save(path)
 
 
 def render_vertical_reel(
@@ -48,23 +67,19 @@ def render_vertical_reel(
     output_video: Path,
     headline: str,
     watermark: str = "@afterthelobbygg",
-    max_duration: int = 58,
+    max_duration: int = 25,
 ) -> Path:
     """Convert a 16:9 gameplay clip into a 1080x1920 vertical Reel with blurred bg + text."""
     output_video.parent.mkdir(parents=True, exist_ok=True)
-    safe_headline = _escape_drawtext("\n".join(textwrap.wrap(headline.upper(), width=26)[:2]))
-    safe_watermark = _escape_drawtext(watermark)
+    overlay = output_video.with_suffix(".overlay.png")
+    reel_overlay(headline, watermark, overlay)
 
     filter_complex = (
         "[0:v]scale=270:480:force_original_aspect_ratio=increase,"
         "crop=270:480,boxblur=6:2,scale=1080:1920[bg];"
         "[0:v]scale=1080:-2[fg];"
         "[bg][fg]overlay=(W-w)/2:(H-h)/2[comp];"
-        f"[comp]drawbox=x=0:y=110:w=1080:h=210:color=black@0.55:t=fill,"
-        f"drawtext=text='{safe_headline}':fontcolor=white:fontsize=46:"
-        "x=(w-text_w)/2:y=165:line_spacing=10,"
-        f"drawtext=text='{safe_watermark}':fontcolor=white@0.85:fontsize=34:"
-        "x=(w-text_w)/2:y=1760[vout]"
+        "[comp][1:v]overlay=0:0[vout]"
     )
 
     subprocess.run(
@@ -73,6 +88,8 @@ def render_vertical_reel(
             "-y",
             "-i",
             str(input_video),
+            "-i",
+            str(overlay),
             "-t",
             str(max_duration),
             "-filter_complex",

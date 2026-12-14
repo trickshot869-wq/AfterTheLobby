@@ -96,7 +96,10 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageF
     for path in candidates:
         if Path(path).exists():
             return ImageFont.truetype(path, size)
-    return ImageFont.load_default()
+    try:
+        return ImageFont.truetype("arialbd.ttf" if bold else "arial.ttf", size)
+    except OSError:
+        return ImageFont.load_default(size=size)
 
 
 def render_atl_rating_card(

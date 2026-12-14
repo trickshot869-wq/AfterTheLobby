@@ -107,7 +107,7 @@ def save_seen_ids(state_path: Path, seen_ids: set[str], max_keep: int = 1500) ->
 def get_twitch_app_token(client_id: str, client_secret: str) -> str:
     resp = requests.post(
         "https://id.twitch.tv/oauth2/token",
-        params={
+        data={
             "client_id": client_id,
             "client_secret": client_secret,
             "grant_type": "client_credentials",
@@ -284,11 +284,12 @@ def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[Candidat
             lookback_minutes=lookback_mins,
             min_views=min_views,
             dedup_window_seconds=dedup_win,
-        ) + fetch_reddit_candidates(
+        )
+        raw_items += fetch_reddit_candidates(
             game_key=game_key,
             game_label=label,
             subreddits=gcfg.get("subreddits", []),
-        )
+        ) if pub.get("reddit_drafts", False) else []
 
         now_ts = dt.datetime.now(dt.timezone.utc).timestamp()
 

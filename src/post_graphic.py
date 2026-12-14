@@ -96,9 +96,9 @@ def main() -> None:
     ig_channel = os.getenv("BUFFER_IG_CHANNEL_ID", "").strip()
 
     if x_channel:
-        print("Buffer X:", create_post(x_channel, x_text, public_url, "image", save_to_draft=False))
+        print("Buffer X:", create_post(x_channel, x_text, public_url, "image", save_to_draft=False)["post"]["status"])
     if ig_channel:
-        print("Buffer IG:", create_post(ig_channel, ig_caption, public_url, "image", save_to_draft=True, is_instagram=True))
+        print("Buffer IG:", create_post(ig_channel, ig_caption, public_url, "image", save_to_draft=True, is_instagram=True)["post"]["status"])
 
 
 if __name__ == "__main__":

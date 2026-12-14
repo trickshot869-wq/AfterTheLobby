@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+tmp_media/
+.env
+.v4-reports/

@@ -2,6 +2,12 @@
 
 Automated content pipeline for **After the Lobby** (`@afterthelobbygg` on X and Instagram) covering **League of Legends**, **Counter-Strike 2**, and **Fortnite** on a **$0/month** stack.
 
+## v4 rollout
+
+See [v4 operations and testing](V4.md) before enabling live runs. The settings in
+config.yaml and V4.md supersede the original setup notes below. Instagram stays in
+drafts. Automated submissions share a delivery history and daily limits.
+
 ## Why This Stack Costs $0/Month (2026)
 
 | Layer | Tool | Free Tier / Notes |

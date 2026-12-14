@@ -1,0 +1,21 @@
+name: ATL offline tests
+on:
+  push:
+    branches: [codex/atl-v4]
+  pull_request:
+    paths: ['src/**', 'tests/**', 'config.yaml', 'requirements.txt', '.github/workflows/**']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
