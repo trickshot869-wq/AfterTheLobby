@@ -22,5 +22,17 @@
     "draft": true,
     "status": "draft",
     "receipt": "0f8458a1802e63068084be7a255348b372bf64ed3eb6c6497387fb407b5350ec"
+  },
+  {
+    "at": "2026-12-14T15:11:31.496862+00:00",
+    "item": "twitch:SolidAnimatedOctopusResidentSleeper-nXvL2RJH_6smZk2S",
+    "channel": "x",
+    "game": "counter_strike",
+    "kind": "clip",
+    "creator": "pgl",
+    "opener": "a tense clutch",
+    "draft": false,
+    "status": "sent",
+    "receipt": "c7333e05228f315c8e594bdae6829ebebb764353eb4d535bdce4c6a0cbacb498"
   }
 ]
