@@ -16,10 +16,9 @@ jobs:
         run: |
           python - <<'PY'
           import os,re,requests
-          urls={h:f"https://fxtwitter.com/{h}/feed.xml" for h in ("PeterbotFN","venofn","Clix","acornfn","NASA","kbmrapid")}
-          urls["atom"]="https://fxtwitter.com/PeterbotFN/feed.atom"
-          urls["feed"]="https://fortnitepost.com/rss.xml"
-          urls["article"]="https://fortnitepost.com/article/499643292"
+          import yaml
+          urls={h:f"https://api.fxtwitter.com/2/profile/{h}/statuses?count=30&with_replies=1" for h in yaml.safe_load(open("config.yaml"))["x_watch"]}
+          urls["report"]="https://publish.twitter.com/oembed?url=https://twitter.com/userisstack/status/2132330561188364559"
           out=[]
           for key,url in urls.items():
               try:
@@ -31,4 +30,3 @@ jobs:
           PY
       - name: ${{ steps.probe.outputs.result }}
         run: echo done
-
