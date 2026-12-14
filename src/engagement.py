@@ -45,7 +45,7 @@ def snapshot(receipts):
                     age = (now - datetime.fromisoformat(node["sentAt"])).total_seconds() / 3600
                     receipt = by_id.get(receipt_key(node["id"]), {})
                     yield dict(channel=channel, game=receipt.get("game", "unclassified"),
-                               creator=receipt.get("creator"), kind=receipt.get("kind"),
+                               creator=receipt.get("creator"), kind=receipt.get("kind"), lane=receipt.get("lane"),
                                url=node.get("externalLink"), text=node["text"], sent=node["sentAt"],
                                age_hours=round(age, 2), updated=node.get("metricsUpdatedAt"),
                                metrics={m["type"]: m["value"] for m in node.get("metrics") or []})

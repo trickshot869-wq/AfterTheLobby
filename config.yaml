@@ -27,11 +27,12 @@ publishing:
   max_duration: 25
   max_result_age_hours: 3
   game_targets:
-    counter_strike: 0.40
-    fortnite: 0.35
-    league_of_legends: 0.25
+    counter_strike: 0.25
+    fortnite_story: 0.35
+    fortnite_play: 0.05
+    league_of_legends: 0.35
   min_clip_views: 30
-  lookback_minutes: 60
+  lookback_minutes: 180
   dedup_window_seconds: 120
 
 games:
@@ -52,7 +53,27 @@ games:
   fortnite:
     label: "Fortnite"
     twitch_game_id: "33214"
-    twitch_channels: ["faxuty", "coachboop", "aussieantics", "clix", "lacy", "fortnite"]
+    twitch_channels: ["faxuty", "coachboop", "aussieantics", "clix", "lacy", "fortnite",
+      "peterbot", "venofn", "kbmrapid", "tjino", "pablowingu", "bugha", "reetlol", "acorn", "khanada", "cold", "pollo", "stableronaldo"]
     subreddits: ["FortniteCompetitive"]
     liquipedia_wiki: "fortnite"
     pandascore_slug: null
+
+players:
+  peterbot: [peterbot, peterbotfn]
+  veno: [veno, venofn]
+  rapid: [rapid, kbmrapid]
+  clix: [clix]
+  tjino: [tjino, tjinofn, tjino9]
+  pablo: [pablo, pablowingu]
+  acorn: [acorn, acornfn]
+  josh: [josh, joshfn]
+  bugha: [bugha]
+  reet: [reet, reetlol]
+  khanada: [khanada]
+  cold: [coldfn]
+  pollo: [pollo]
+  lacy: [lacy]
+  faxuty: [faxuty]
+  coachboop: [coachboop]
+  aussieantics: [aussieantics]

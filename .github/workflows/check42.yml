@@ -1,0 +1,49 @@
+name: Validate ATL sources without publishing
+on:
+  push:
+    branches: [codex/atl-v4-2]
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install requests PyYAML
+      - name: Read Fortnite feed
+        run: python -m src.stories
+      - name: Verify Buffer sent analytics
+        if: always()
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_X_CHANNEL_ID: ${{ secrets.BUFFER_X_CHANNEL_ID }}
+        run: python -c "from src.feedback import main; main(check=True)"
+      - name: Check configured Fortnite Twitch accounts
+        if: always()
+        id: twitch
+        env:
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import requests, os, yaml
+          from src.discover import get_twitch_app_token
+          cid=os.environ["TWITCH_CLIENT_ID"]
+          token=get_twitch_app_token(cid,os.environ["TWITCH_CLIENT_SECRET"])
+          headers={"Authorization":"Bearer "+token,"Client-Id":cid}
+          names=yaml.safe_load(open("config.yaml"))["games"]["fortnite"]["twitch_channels"]
+          users=requests.get("https://api.twitch.tv/helix/users",params={"login":names},headers=headers).json()["data"]
+          info=requests.get("https://api.twitch.tv/helix/channels",params={"broadcaster_id":[u["id"] for u in users]},headers=headers).json()["data"]
+          valid={i["broadcaster_login"] for i in info if i["game_id"]=="33214"}
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              print("names="+", ".join(n for n in names if n in valid),file=f)
+          PY
+      - name: Fortnite category - ${{ steps.twitch.outputs.names }}
+        if: always()
+        run: echo done
