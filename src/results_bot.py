@@ -14,7 +14,7 @@ import yaml
 from src.atl_rating import render_final_score_card
 from src.host_media import upload_media
 from datetime import datetime, timezone
-from src.delivery import Ledger
+from src.delivery import Ledger, instagram_channel
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -53,7 +53,7 @@ def run_results_bot(dry_run: bool = False) -> None:
     posted = load_posted_matches(state_path)
 
     x_channel = os.getenv("BUFFER_X_CHANNEL_ID", "").strip()
-    ig_channel = os.getenv("BUFFER_IG_CHANNEL_ID", "").strip()
+    ig_channel = instagram_channel(config)
     watermark = config.get("brand", {}).get("watermark_text", "@afterthelobbygg")
     out_dir = ROOT / "tmp_media" / "results"
 

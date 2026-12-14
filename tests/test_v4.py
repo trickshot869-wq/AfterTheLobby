@@ -155,7 +155,19 @@ class V4Tests(unittest.TestCase):
         self.gql.assert_not_called()
         self.assertFalse(self.ledger.path.exists())
 
+    def enable_ig(self):
+        self.cfg["publishing"]["instagram_enabled"] = True
+        (self.root / "config.yaml").write_text(yaml.safe_dump(self.cfg), encoding="utf8")
+
+    def test_paused_ig_even_when_secret_present(self):
+        self.setup_clip()
+        self.gql.return_value = response("sent")
+        main.run_pipeline()
+        self.gql.assert_called_once()
+        self.assertEqual(self.gql.call_args.args[1]["input"]["channelId"], "x")
+
     def test_instagram_draft_and_partial_clip_failure(self):
+        self.enable_ig()
         self.setup_clip()
         self.gql.side_effect = [response("sent"), requests.Timeout()]
         with self.assertRaises(RuntimeError):
@@ -165,6 +177,7 @@ class V4Tests(unittest.TestCase):
         self.assertIn("twitch:abc", (self.root / "state/posted.json").read_text())
 
     def test_result_partial_success_and_retry(self):
+        self.enable_ig()
         self.enterContext(patch.object(results_bot, "ROOT", self.root))
         match = dict(id=123, status="finished", end_at=datetime.now(timezone.utc).isoformat(),
                      opponents=[{"opponent": {"id": i, "name": str(i)}} for i in [1, 2]],

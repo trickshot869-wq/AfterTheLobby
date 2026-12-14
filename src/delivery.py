@@ -1,6 +1,7 @@
 """Shared submission budget. Persist receipts before attempting the other channel."""
 from collections import Counter
 from datetime import datetime, timezone
+import os
 import hashlib
 import json
 from zoneinfo import ZoneInfo
@@ -8,6 +9,12 @@ from zoneinfo import ZoneInfo
 import requests
 
 from src.publish_buffer import create_post, BufferRejected
+
+
+def instagram_channel(config):
+    if config["publishing"].get("instagram_enabled") is not True:
+        return ""
+    return os.getenv("BUFFER_IG_CHANNEL_ID", "").strip()
 
 
 def receipt_key(post_id):

@@ -14,7 +14,7 @@ from src.discover import discover_all, load_state, save_state
 from src.edit_media import download_clip, render_meme_card, render_vertical_reel
 from src.host_media import upload_media
 from src.publish_buffer import list_channels
-from src.delivery import Ledger
+from src.delivery import Ledger, instagram_channel
 from src.verify import opener
 from src.verify import (
     draft_and_verify_with_gemini,
@@ -32,7 +32,7 @@ def run_pipeline(dry_run: bool = False) -> None:
 
     cfg = config["publishing"]
     ledger = Ledger(ROOT, config)
-    channels = {k: os.getenv(f"BUFFER_{k.upper()}_CHANNEL_ID", "").strip() for k in ("x", "ig")}
+    channels = {"x": os.getenv("BUFFER_X_CHANNEL_ID", "").strip(), "ig": instagram_channel(config)}
     available = [k for k, channel in channels.items() if channel and ledger.available(k, "clip")]
     if not dry_run and not any(channels.values()):
         raise ValueError("Missing Buffer channel IDs")

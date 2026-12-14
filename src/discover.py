@@ -169,7 +169,7 @@ def fetch_twitch_clips(
         blocked_words = ("slot", "gamba", "casino", "rainbet", "stake", "blackjack", "roulette", "max win", "bonus buy")
         expected_gid = allowed_game_ids.get(game_key)
         raw_clips = clips_resp.json().get("data", [])
-        print(f"[Twitch] {b['login']}: {len(raw_clips)} raw clips -> {[(c.get('game_id'), c.get('view_count'), c.get('title', '')[:25]) for c in raw_clips[:3]]}")
+        print(f"[Twitch] {b['login']}: {len(raw_clips)} raw clips")
         for clip in raw_clips:
             if expected_gid and str(clip.get("game_id", "")) != expected_gid:
                 continue

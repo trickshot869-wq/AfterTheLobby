@@ -7,7 +7,8 @@ brand:
 publishing:
   # X auto-publishes verified clips & match graphics immediately (shareNow); Instagram stays in Drafts
   x_auto_publish: true
-  # Instagram is always draft-only.
+  # Paused. When enabled, Instagram remains draft-only.
+  instagram_enabled: false
   reddit_drafts: false
   timezone: America/New_York
   x_daily_max: 18

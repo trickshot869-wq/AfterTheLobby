@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import yaml
+from src.delivery import instagram_channel
 import os
 from pathlib import Path
 
@@ -93,7 +95,7 @@ def main() -> None:
 
     public_url = upload_media(out_path, resource_type="image")
     x_channel = os.getenv("BUFFER_X_CHANNEL_ID", "").strip()
-    ig_channel = os.getenv("BUFFER_IG_CHANNEL_ID", "").strip()
+    ig_channel = instagram_channel(yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf8")))
 
     if x_channel:
         print("Buffer X:", create_post(x_channel, x_text, public_url, "image", save_to_draft=False)["post"]["status"])
