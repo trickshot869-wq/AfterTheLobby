@@ -1,5 +1,15 @@
 [
   {
+    "at": "2026-12-15T02:19:18.050000+00:00",
+    "url": "https://x.com/Kbmrapid/status/2132661746871713918",
+    "title": "Unconfirmed X interaction from @Kbmrapid",
+    "topic": "interaction",
+    "players": [
+      "josh",
+      "rapid"
+    ]
+  },
+  {
     "at": "2026-12-14T22:46:09.302000+00:00",
     "url": "https://x.com/Khanada/status/2132608106974646594",
     "title": "Unconfirmed X roster lead from @Khanada",
@@ -261,57 +271,6 @@
     "players": [
       "acorn",
       "josh"
-    ]
-  },
-  {
-    "at": "2026-12-08T02:24:58.866000+00:00",
-    "url": "https://x.com/Tjino9/status/2130126461298430277",
-    "title": "Unconfirmed X interaction from @Tjino9",
-    "topic": "interaction",
-    "players": [
-      "pablo",
-      "tjino"
-    ]
-  },
-  {
-    "at": "2026-12-08T02:24:18.327000+00:00",
-    "url": "https://x.com/Kbmrapid/status/2130126291265298584",
-    "title": "Unconfirmed X roster lead from @Kbmrapid",
-    "topic": "roster lead",
-    "players": [
-      "clix",
-      "rapid",
-      "veno"
-    ]
-  },
-  {
-    "at": "2026-12-08T02:19:14.490000+00:00",
-    "url": "https://x.com/Khanada/status/2130125016880820415",
-    "title": "Unconfirmed X roster lead from @Khanada",
-    "topic": "roster lead",
-    "players": [
-      "khanada"
-    ]
-  },
-  {
-    "at": "2026-12-08T02:02:10.198000+00:00",
-    "url": "https://x.com/Reetlol/status/2130120720688849115",
-    "title": "Unconfirmed X interaction from @Reetlol",
-    "topic": "interaction",
-    "players": [
-      "bugha",
-      "reet"
-    ]
-  },
-  {
-    "at": "2026-12-08T02:01:55.966000+00:00",
-    "url": "https://x.com/acornfn/status/2130120660995518824",
-    "title": "Unconfirmed X roster lead from @acornfn",
-    "topic": "roster lead",
-    "players": [
-      "acorn",
-      "josh",
-      "peterbot"
     ]
   }
 ]
