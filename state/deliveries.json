@@ -60,5 +60,22 @@
     "lane": "counter_strike",
     "duration": 15.58,
     "receipt": "8471082752f7088882e1da9ce4fb6ea0ef37cdbb384614db1999ab20cdbf34ee"
+  },
+  {
+    "at": "2026-12-19T22:56:30.824592+00:00",
+    "item": "twitch:FreezingFriendlyFlamingoEagleEye-QdnDhKKrBa4jJZVJ",
+    "channel": "x",
+    "game": "fortnite",
+    "kind": "clip",
+    "creator": "khanada_",
+    "opener": "khanada offers his",
+    "draft": false,
+    "status": "sent",
+    "lane": "fortnite_story",
+    "duration": 13.7,
+    "roster_players": [
+      "khanada"
+    ],
+    "receipt": "a24cdff474a8467383c9436552aff2b5c92ad36d94ddb2af96a6ac48e5e225f1"
   }
 ]
