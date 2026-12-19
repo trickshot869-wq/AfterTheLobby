@@ -158,6 +158,44 @@ class V4Tests(unittest.TestCase):
         self.gql.assert_not_called()
         self.assertFalse(self.ledger.path.exists())
 
+    def test_rejection_cached_and_preview_read_only(self):
+        from src.discover import review_key
+        self.setup_clip()
+        path = self.root / "state" / "reviewed.json"
+        with patch.object(main, "select_highlight", side_effect=SkipClip("editor: routine")):
+            main.run_pipeline(True)
+            self.assertFalse(path.exists())
+            main.run_pipeline()
+        self.assertIn(review_key(clip().item_id), json.loads(path.read_text()))
+        self.gql.assert_not_called()
+
+    def test_one_word_title_does_not_blacklist_future_stories(self):
+        from src.discover import is_similar_title
+        self.assertFalse(is_similar_title("Fortnite roster swap", ["Fortnite"]))
+        self.assertTrue(is_similar_title("Fortnite roster swap", ["Fortnite roster swap!"]))
+
+    def test_passed_over_angle_does_not_hide_other_clips(self):
+        from src.discover import discover_all, review_key
+        a,b = clip(),clip()
+        b.item_id = "second"
+        cfg = dict(self.cfg, games={"fortnite":self.cfg["games"]["fortnite"]})
+        with patch("src.discover.fetch_twitch_clips",return_value=[a,b]):
+            self.assertEqual(discover_all(cfg, {"reviewed":{review_key(a.item_id):1}}),[b])
+
+    @patch("src.verify.duration_seconds", return_value=30)
+    @patch("src.verify.review_json")
+    def test_joke_can_qualify_without_match_stakes(self, review, probe):
+        scores = dict(impact=22, payoff=17, stakes=5, clarity=14, presentation=9, accuracy=10)
+        sample = dict(copy(), headline="The timing", x_text="He called it safe just as the gank arrived.",
+                      publish=True, scores=scores, start=1, end=13, payoff=11)
+        review.return_value = sample
+        self.assertEqual(select_highlight(clip("league_of_legends","Caedrel"),"video",(),25).quality,77)
+        with self.assertRaises(SkipClip):
+            select_highlight(clip(),"video",(),25)
+        scores["accuracy"] = 9
+        with self.assertRaises(SkipClip):
+            select_highlight(clip("league_of_legends","Caedrel"),"video",(),25)
+
     def test_two_total_even_with_a_result(self):
         self.send()
         self.now += timedelta(hours=6)

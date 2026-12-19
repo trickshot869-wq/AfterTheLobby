@@ -6,12 +6,11 @@ import argparse
 import json
 import os
 import time
-import hashlib
 from pathlib import Path
 
 import yaml
 
-from src.discover import discover_all, load_state, save_state
+from src.discover import discover_all, load_state, save_state, review_key
 from src.edit_media import download_clip, render_vertical_reel
 from src.host_media import upload_media
 from src.publish_buffer import list_channels
@@ -44,12 +43,8 @@ def run_pipeline(dry_run: bool = False) -> None:
     now = int(time.time())
     prior = json.loads(cache_path.read_text()) if cache_path.exists() else {}
     reviewed = {k: v for k, v in prior.items() if now - 8 * 3600 < v <= now}
-    def key(item):
-        return hashlib.sha256(item.encode()).hexdigest()[:24]
-
-    discovered = discover_all(config, state)
-    print(f"Discovery: {len(discovered)} unique, {sum(key(c.item_id) in reviewed for c in discovered)} recently reviewed")
-    discovered = [c for c in discovered if key(c.item_id) not in reviewed]
+    discovered = discover_all(config, dict(state, reviewed=reviewed))
+    print(f"Discovery: {len(discovered)} unique candidates after dedup and recent rejections")
     candidates = ledger.rank(discovered)
     if breaking:
         fresh = ledger.breaking_leads()
@@ -95,7 +90,7 @@ def run_pipeline(dry_run: bool = False) -> None:
         except SkipClip as exc:
             print(f"Skipped {cand.game_key} {cand.creator}: {exc}")
             if not dry_run and str(exc) != "not a confirmed breaking roster change":
-                reviewed[key(cand.item_id)] = now
+                reviewed[review_key(cand.item_id)] = now
                 cache_path.parent.mkdir(parents=True, exist_ok=True)
                 cache_path.write_text(json.dumps(reviewed, sort_keys=True, indent=2) + "\n")
             continue

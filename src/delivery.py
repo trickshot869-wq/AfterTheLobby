@@ -129,7 +129,9 @@ class Ledger:
             if lane == "fortnite_story" and self.aliases and c.extra.get("leads"):
                 boost += self.weights.get("story-linked", 1) - 1
             if c.extra.get("leads"):
-                boost += 0.35
+                # A week-old interaction alone should not outrank a fresh story.
+                fresh = any(self.age(s) < 24 * 3600 for s in c.extra["leads"])
+                boost += 0.35 if fresh else 0.05
                 if any(player in c.title.casefold() for s in c.extra["leads"] for player in s["players"]):
                     boost += 0.25
             return target - counts[lane] + boost

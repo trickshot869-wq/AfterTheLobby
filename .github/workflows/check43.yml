@@ -17,7 +17,30 @@ jobs:
           python-version: "3.11"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install -r requirements.txt
       - run: python -m unittest discover -s tests
-      - run: python -u -m src.main --dry-run
+      - run: |
+          python -u -m src.main --dry-run
+          python -u - <<'PY'
+          import time
+          from src.main import *
+          from src.discover import CandidateItem
+          for creator,game,slug in [
+              ("Caedrel","league_of_legends","FrozenAffluentWatercressChefFrank-B0niV0KKn2OH7K3c"),
+              ("PGL","counter_strike","SolidAnimatedOctopusResidentSleeper-nXvL2RJH_6smZk2S"),
+              ("Clix","fortnite","RespectfulVivaciousKaleKappaClaus-lNay9arzcRl6dChs")]:
+              cand = CandidateItem(slug,game,game,"twitch_clip","clip","","https://clips.twitch.tv/"+slug,creator,100,"")
+              try:
+                  video=download_clip(cand.url, Path("tmp_media"),creator)
+                  time.sleep(6)
+                  draft=select_highlight(cand,video,(),25)
+                  edit=render_vertical_reel(video,Path("tmp_media")/(creator+"-cut.mp4"),draft.headline,start=draft.start,max_duration=draft.end-draft.start)
+                  time.sleep(6)
+                  audit_render(edit,draft)
+                  print("REPLAY",creator,"accepted",draft.quality,repr(draft.x_text))
+              except SkipClip as exc:
+                  print("REPLAY",creator,"skipped",exc)
+              except Exception as exc:
+                  print("REPLAY",creator,"error",type(exc).__name__)
+          PY
         env:
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}

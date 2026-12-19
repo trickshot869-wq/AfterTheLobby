@@ -227,7 +227,7 @@ Set roster_change=true only for a major, explicit FIRST PERSON announcement of a
 actual new competitive lineup or split by a participant. Name the affected players
 in the copy only when directly established. A reaction can qualify as a clip but must set roster_change=false.
 For entertainment score impact by how well the moment lands, payoff by the punchline or reaction, and stakes by relevance to fans. No match stakes are required. Make the headline and caption about that exchange. Reject talk over ordinary
-builds unless the listener learns a specific new fact or hears a distinctive reaction.
+builds unless there is a clear joke, insight, exchange or distinctive reaction.
 Watch the full {length:.2f}s source. Game: {candidate.game_label}.
 For a rejection return JSON {{"publish":false,"reason":"routine"}}. Pick one reason from routine, missing_setup, no_payoff, unclear, unsafe, wrong_game, hearsay, weak_audio. Otherwise choose the shortest complete
 sequence (5 to {max_duration}s) with setup, payoff and a beat after it. No lobby/loading.

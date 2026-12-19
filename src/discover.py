@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import os
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -64,7 +65,7 @@ def is_similar_title(title: str, recent_titles: list[str], threshold: float = 0.
         return False
     for prev in recent_titles:
         pwords = _normalize_words(prev)
-        if not pwords:
+        if len(pwords) < 2:
             continue
         overlap = len(words & pwords) / max(min(len(words), len(pwords)), 1)
         if overlap >= threshold:
@@ -148,6 +149,7 @@ def fetch_twitch_clips(
     ).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     items: list[CandidateItem] = []
+    counts = Counter()
     for b in broadcasters:
         clips_resp = requests.get(
             "https://api.twitch.tv/helix/clips",
@@ -160,6 +162,7 @@ def fetch_twitch_clips(
             timeout=20,
         )
         if clips_resp.status_code != 200:
+            counts["http_error"] += 1
             continue
         allowed_game_ids = {
             "counter_strike": "32399",
@@ -172,12 +175,15 @@ def fetch_twitch_clips(
         print(f"[Twitch] {b['login']}: {len(raw_clips)} raw clips")
         for clip in raw_clips:
             if expected_gid and str(clip.get("game_id", "")) != expected_gid:
+                counts["other_game"] += 1
                 continue
             title_lower = clip.get("title", "").lower()
             if any(w in title_lower for w in blocked_words):
+                counts["blocked"] += 1
                 continue
             views = int(clip.get("view_count", 0))
             if views < min_views:
+                counts["low_views"] += 1
                 continue
             creator = clip.get("broadcaster_name", b.get("display_name", ""))
             play_key = build_play_key(
@@ -208,6 +214,7 @@ def fetch_twitch_clips(
                     },
                 )
             )
+    print(f"{game_key}: {len(items)} eligible before dedup, exclusions {dict(counts)}")
     return items
 
 
@@ -264,6 +271,10 @@ def fetch_reddit_candidates(
     return items
 
 
+def review_key(item):
+    return hashlib.sha256(item.encode()).hexdigest()[:24]
+
+
 def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[CandidateItem]:
     pub = config.get("publishing", {})
     lookback_mins = int(pub.get("lookback_minutes", 30))
@@ -274,6 +285,7 @@ def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[Candidat
     seen_play_keys = set(state.get("seen_play_keys", []))
     recent_titles = list(state.get("recent_titles", []))
 
+    rejected = state.get("reviewed", {})
     by_game: dict[str, list[CandidateItem]] = defaultdict(list)
     for game_key, gcfg in config.get("games", {}).items():
         label = gcfg["label"]
@@ -305,6 +317,8 @@ def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[Candidat
 
         # Deduplicate within this batch AND against historical state
         for c in raw_items:
+            if review_key(c.item_id) in rejected:
+                continue
             if c.item_id in seen_ids:
                 continue
             if c.play_key and c.play_key in seen_play_keys:
