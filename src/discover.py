@@ -285,16 +285,20 @@ def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[Candidat
     seen_play_keys = set(state.get("seen_play_keys", []))
     recent_titles = list(state.get("recent_titles", []))
 
+    backups = []
     rejected = state.get("reviewed", {})
     by_game: dict[str, list[CandidateItem]] = defaultdict(list)
     for game_key, gcfg in config.get("games", {}).items():
         label = gcfg["label"]
+        # Let a few quieter broadcasts and Caedrel compete when discovery is thin.
+        fallback_sources = {"pgl", "blastpremier", "esl_cs", "caedrel"}
+        floor = min(3, min_views) if game_key in {"counter_strike", "league_of_legends"} else min_views
         raw_items = fetch_twitch_clips(
             game_key=game_key,
             game_label=label,
             channel_logins=gcfg.get("twitch_channels", []),
             lookback_minutes=lookback_mins,
-            min_views=min_views,
+            min_views=floor,
             dedup_window_seconds=dedup_win,
         )
         raw_items += fetch_reddit_candidates(
@@ -313,7 +317,7 @@ def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[Candidat
                 age_hours = 0.5
             return c.score / age_hours
 
-        raw_items.sort(key=velocity_score, reverse=True)
+        raw_items.sort(key=lambda c: (c.score >= min_views, velocity_score(c)), reverse=True)
 
         # Deduplicate within this batch AND against historical state
         for c in raw_items:
@@ -324,6 +328,10 @@ def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[Candidat
             if c.play_key and c.play_key in seen_play_keys:
                 continue
             if is_similar_title(c.title, recent_titles):
+                continue
+            if c.score < min_views:
+                if c.creator.casefold() in fallback_sources:
+                    backups.append(c)
                 continue
             by_game[game_key].append(c)
             seen_ids.add(c.item_id)
@@ -345,4 +353,15 @@ def discover_all(config: dict[str, Any], state: dict[str, Any]) -> list[Candidat
             break
         idx += 1
 
+    backups.sort(key=lambda c: (c.creator.casefold() == "caedrel", c.score), reverse=True)
+    for c in backups:
+        if len(balanced) >= min(3, pub.get("max_candidates_per_run", 3)):
+            break
+        if c.item_id in seen_ids or (c.play_key and c.play_key in seen_play_keys) or is_similar_title(c.title, recent_titles):
+            continue
+        balanced.append(c)
+        seen_ids.add(c.item_id)
+        seen_play_keys.add(c.play_key)
+        recent_titles.append(c.title)
+        print(f"Added low-view candidate from {c.creator}")
     return balanced

@@ -169,6 +169,19 @@ class V4Tests(unittest.TestCase):
         self.assertIn(review_key(clip().item_id), json.loads(path.read_text()))
         self.gql.assert_not_called()
 
+    def test_low_view_fallback_only_for_curated_sources_and_thin_pool(self):
+        from src.discover import discover_all
+        cfg = dict(self.cfg, games={"league_of_legends":self.cfg["games"]["league_of_legends"]})
+        clips = [clip("league_of_legends",name) for name in ["Caedrel","other","lck","lec","riotgames"]]
+        for i, c in enumerate(clips):
+            c.score = 4 if i < 2 else 12
+            c.item_id = c.play_key = str(i)
+        with patch("src.discover.fetch_twitch_clips",return_value=clips[:2]) as fetch:
+            self.assertEqual(discover_all(cfg,{}),[clips[0]])
+            self.assertEqual(fetch.call_args.kwargs["min_views"],3)
+        with patch("src.discover.fetch_twitch_clips",return_value=list(clips)):
+            self.assertEqual(discover_all(cfg,{}),clips[2:])
+
     def test_one_word_title_does_not_blacklist_future_stories(self):
         from src.discover import is_similar_title
         self.assertFalse(is_similar_title("Fortnite roster swap", ["Fortnite"]))

@@ -2,11 +2,11 @@
 
 Automated content pipeline for **After the Lobby** (`@afterthelobbygg` on X and Instagram) covering **League of Legends**, **Counter-Strike 2**, and **Fortnite** on a **$0/month** stack.
 
-## v4.2 rollout
+## v4.3 rollout
 
-See [v4.2 coverage and weekly feedback](V42.md) and [delivery controls](V4.md) before enabling live runs. The settings in
+See [v4.3 coverage and weekly feedback](V42.md) and [delivery controls](V4.md) before enabling live runs. The settings in
 config.yaml and V4.md supersede the original setup notes below. Instagram submissions are paused. Set publishing.instagram_enabled to true
-only to resume draft creation. Automated X submissions share a daily maximum of two, including at most one S/A-tier result. There is no posting minimum. A second review checks the final edit and copy before upload.
+only to resume draft creation. Automated X submissions normally share two daily slots, including at most one S/A-tier result. A confirmed breaking roster announcement can earn one additional slot. There is no posting minimum. A second review checks the final edit and copy before upload.
 
 ## Why This Stack Costs $0/Month (2026)
 

@@ -239,7 +239,9 @@ payoff 0-20, stakes 0-15, clarity 0-15, presentation 0-10, accuracy 0-10. Reserv
 Write like a fan who caught the detail that makes the clip work. For humor use
 one short, dry observation about the setup or reversal. Let the video land the joke.
 For news explain who said what. For plays identify the key decision. No fabricated
-quotes, forced slang, stock reactions or play-by-play filler. Keep the headline and
+quotes, forced slang, stock reactions or play-by-play filler. Aim for under 16 words.
+Avoid filler like 'steps up', 'under pressure', 'huge kills' and 'secures the win'.
+Keep real names, concrete actions and timing. Never manufacture a punchline. Keep the headline and
 caption complementary. No generic hook, invented narrative,
 URLs, handles, credits, hashtags or emoji. Avoid these openings: {json.dumps(recent)}.
 Use names only with clear HUD, speech or visible speaker identification."""
