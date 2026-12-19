@@ -24,7 +24,7 @@ publishing:
   ig_min_spacing_minutes: 90
   max_same_creator_consecutive: 2
   max_same_game_consecutive: 3
-  max_candidates_per_run: 3
+  max_candidates_per_run: 8
   max_duration: 25
   max_result_age_hours: 3
   game_targets:
@@ -32,8 +32,8 @@ publishing:
     fortnite_story: 0.35
     fortnite_play: 0.05
     league_of_legends: 0.35
-  min_clip_views: 30
-  lookback_minutes: 180
+  min_clip_views: 10
+  lookback_minutes: 360
   dedup_window_seconds: 120
 
 games:
