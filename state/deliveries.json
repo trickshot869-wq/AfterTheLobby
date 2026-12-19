@@ -46,5 +46,19 @@
     "draft": false,
     "status": "sent",
     "receipt": "66654b468c866e7ce3b5beba7d9e0428682e010b5a9e78cc3a1c059adfb5296f"
+  },
+  {
+    "at": "2026-12-19T19:30:15.795644+00:00",
+    "item": "twitch:CleanEnergeticHyenaStrawBeary-2ZAmphYznaW_aATS",
+    "channel": "x",
+    "game": "counter_strike",
+    "kind": "clip",
+    "creator": "pgl",
+    "opener": "player gets stuck",
+    "draft": false,
+    "status": "sent",
+    "lane": "counter_strike",
+    "duration": 15.58,
+    "receipt": "8471082752f7088882e1da9ce4fb6ea0ef37cdbb384614db1999ab20cdbf34ee"
   }
 ]
