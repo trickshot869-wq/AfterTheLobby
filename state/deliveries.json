@@ -77,5 +77,23 @@
       "khanada"
     ],
     "receipt": "a24cdff474a8467383c9436552aff2b5c92ad36d94ddb2af96a6ac48e5e225f1"
+  },
+  {
+    "at": "2026-12-20T12:34:13.544313+00:00",
+    "item": "twitch:FurryTenderLocustCoolCat-wBUiOD2cTr-8z0i1",
+    "channel": "x",
+    "game": "fortnite",
+    "kind": "clip",
+    "creator": "faxuty",
+    "opener": "faxuty loses it",
+    "draft": false,
+    "status": "sent",
+    "lane": "fortnite_story",
+    "duration": 22.5,
+    "roster_players": [
+      "faxuty",
+      "peterbot"
+    ],
+    "receipt": "3a3d7a95b7467b675daacfcc0ee2aa977671143b533e405ea17fdee08a8977b9"
   }
 ]
