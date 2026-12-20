@@ -95,5 +95,22 @@
       "peterbot"
     ],
     "receipt": "3a3d7a95b7467b675daacfcc0ee2aa977671143b533e405ea17fdee08a8977b9"
+  },
+  {
+    "at": "2026-12-20T23:33:42.425616+00:00",
+    "item": "twitch:AmazingBrightSalamanderTTours-tKJnHZJ6ngQkhYU9",
+    "channel": "x",
+    "game": "fortnite",
+    "kind": "clip",
+    "creator": "clix",
+    "opener": "clix discovers mid",
+    "draft": false,
+    "status": "sent",
+    "lane": "fortnite_story",
+    "duration": 19.8,
+    "roster_players": [
+      "clix"
+    ],
+    "receipt": "7bacd2cad43dc0abc62e23e4ec9dd03a82f3950ea72d303c1ed90ae21bf88149"
   }
 ]
