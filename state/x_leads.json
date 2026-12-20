@@ -1,5 +1,14 @@
 [
   {
+    "at": "2026-12-20T21:07:04.685000+00:00",
+    "url": "https://x.com/venofn/status/2134757500637315260",
+    "title": "Unconfirmed X interaction from @venofn",
+    "topic": "interaction",
+    "players": [
+      "veno"
+    ]
+  },
+  {
     "at": "2026-12-20T16:38:22.714000+00:00",
     "url": "https://x.com/Clix/status/2134689880190148955",
     "title": "Unconfirmed X roster lead from @Clix",
@@ -317,16 +326,6 @@
       "acorn",
       "clix",
       "josh"
-    ]
-  },
-  {
-    "at": "2026-12-13T21:07:08.197000+00:00",
-    "url": "https://x.com/Clix/status/2132220800308785406",
-    "title": "Unconfirmed X roster lead from @Clix",
-    "topic": "roster lead",
-    "players": [
-      "clix",
-      "faxuty"
     ]
   }
 ]
