@@ -112,5 +112,20 @@
       "clix"
     ],
     "receipt": "7bacd2cad43dc0abc62e23e4ec9dd03a82f3950ea72d303c1ed90ae21bf88149"
+  },
+  {
+    "at": "2026-12-21T10:11:09.000971+00:00",
+    "item": "twitch:FastHungryStarlingPraiseIt-rpY4V_Hfgd_Y4SRS",
+    "channel": "x",
+    "game": "fortnite",
+    "kind": "clip",
+    "creator": "clix",
+    "opener": "the team takes",
+    "draft": false,
+    "status": "sending",
+    "lane": "fortnite_story",
+    "duration": 13.5,
+    "roster_players": [],
+    "receipt": "ca324b97ceca5916dddeac6b0f30c9b778d527cad02f4d9fe8c5ba86985d718c"
   }
 ]
