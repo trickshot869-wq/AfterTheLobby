@@ -155,5 +155,19 @@
     "lane": "league_of_legends",
     "duration": 16.16,
     "receipt": "b026c2eded1e875a9f5e9d653de82aa7d979ab08aa36df3bb0f9373a123c30fd"
+  },
+  {
+    "at": "2026-12-22T20:30:25.979132+00:00",
+    "item": "twitch:IgnorantCallousEndiveTooSpicy-7aLuC2D7rymFE2pQ",
+    "channel": "x",
+    "game": "league_of_legends",
+    "kind": "clip",
+    "creator": "caedrel",
+    "opener": "caedrel reading out",
+    "draft": false,
+    "status": "sent",
+    "lane": "league_of_legends",
+    "duration": 21,
+    "receipt": "e493377b0bdd4318db9267fb1c9bc235cf71a315049dfde79c4640ea9eb09b0a"
   }
 ]
