@@ -141,5 +141,19 @@
     "lane": "league_of_legends",
     "duration": 6,
     "receipt": "cc119982e5783c80766ce811e08ecf1f39ef00f1e2039c2dd39e625c5db899de"
+  },
+  {
+    "at": "2026-12-22T05:24:59.046880+00:00",
+    "item": "twitch:SmoothTiredPterodactylTBTacoRight-4ccaYEXGoZcDbvG3",
+    "channel": "x",
+    "game": "league_of_legends",
+    "kind": "clip",
+    "creator": "caedrel",
+    "opener": "after getting aced",
+    "draft": false,
+    "status": "sent",
+    "lane": "league_of_legends",
+    "duration": 16.16,
+    "receipt": "b026c2eded1e875a9f5e9d653de82aa7d979ab08aa36df3bb0f9373a123c30fd"
   }
 ]
