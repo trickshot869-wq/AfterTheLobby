@@ -169,5 +169,20 @@
     "lane": "league_of_legends",
     "duration": 21,
     "receipt": "e493377b0bdd4318db9267fb1c9bc235cf71a315049dfde79c4640ea9eb09b0a"
+  },
+  {
+    "at": "2026-12-23T06:37:26.389531+00:00",
+    "item": "twitch:ConsiderateFaintHerdAMPEnergy-6PoHqX-Ppz5Og_on",
+    "channel": "x",
+    "game": "fortnite",
+    "kind": "clip",
+    "creator": "faxuty",
+    "opener": "merstach sets up",
+    "draft": false,
+    "status": "sent",
+    "lane": "fortnite_story",
+    "duration": 23.0,
+    "roster_players": [],
+    "receipt": "00cb0f8625aac4ece8c56325d9c301901d325e2196f21ee3a25fa331bf13cfb7"
   }
 ]
