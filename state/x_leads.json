@@ -1,5 +1,16 @@
 [
   {
+    "at": "2026-12-23T01:41:30.090000+00:00",
+    "url": "https://x.com/Clix/status/2135551337282560380",
+    "title": "Unconfirmed X roster lead from @Clix",
+    "topic": "roster lead",
+    "players": [
+      "clix",
+      "cold",
+      "rapid"
+    ]
+  },
+  {
     "at": "2026-12-22T23:23:34.821000+00:00",
     "url": "https://x.com/PeterbotFN/status/2135516628288700697",
     "title": "Unconfirmed X roster lead from @PeterbotFN",
@@ -290,16 +301,6 @@
       "rapid",
       "tjino",
       "veno"
-    ]
-  },
-  {
-    "at": "2026-12-16T01:58:42.089000+00:00",
-    "url": "https://x.com/Reetlol/status/2133018950740951090",
-    "title": "Unconfirmed X interaction from @Reetlol",
-    "topic": "interaction",
-    "players": [
-      "bugha",
-      "reet"
     ]
   }
 ]
