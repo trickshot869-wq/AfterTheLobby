@@ -184,5 +184,22 @@
     "duration": 23.0,
     "roster_players": [],
     "receipt": "00cb0f8625aac4ece8c56325d9c301901d325e2196f21ee3a25fa331bf13cfb7"
+  },
+  {
+    "at": "2026-12-24T11:53:06.887769+00:00",
+    "item": "twitch:ElatedTrustworthyOtterShadyLulu-M4jSUWgK6dUZl4xd",
+    "channel": "x",
+    "game": "fortnite",
+    "kind": "clip",
+    "creator": "clix",
+    "opener": "clix claims he",
+    "draft": false,
+    "status": "sent",
+    "lane": "fortnite_story",
+    "duration": 17.0,
+    "roster_players": [
+      "clix"
+    ],
+    "receipt": "799ebf9f0648969c01949b0cf60dfab00c697001928fa61c72b402df3af196ea"
   }
 ]
