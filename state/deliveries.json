@@ -201,5 +201,19 @@
       "clix"
     ],
     "receipt": "799ebf9f0648969c01949b0cf60dfab00c697001928fa61c72b402df3af196ea"
+  },
+  {
+    "at": "2026-12-24T18:19:04.991894+00:00",
+    "item": "twitch:SuspiciousMotionlessTildeDancingBaby-40DCWz_NZwzNNT22",
+    "channel": "x",
+    "game": "league_of_legends",
+    "kind": "clip",
+    "creator": "caedrel",
+    "opener": "caedrel dies in",
+    "draft": false,
+    "status": "sent",
+    "lane": "league_of_legends",
+    "duration": 10.5,
+    "receipt": "7f1e0fa7645fa636cf8dea5df40603abac4b8e6a3aaa703bac6ff734308389dd"
   }
 ]
