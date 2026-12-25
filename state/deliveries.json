@@ -229,5 +229,19 @@
     "lane": "counter_strike",
     "duration": 9.2,
     "receipt": "e5f3edb88cbb3207223d421cf802fbc320d97dfba6f29556b031ca20df24787c"
+  },
+  {
+    "at": "2026-12-25T18:42:30.736354+00:00",
+    "item": "twitch:HilariousYawningLadiesKappaPride-IKv0ElQAo5Q5jEjB",
+    "channel": "x",
+    "game": "counter_strike",
+    "kind": "clip",
+    "creator": "pgl",
+    "opener": "falcons secure the",
+    "draft": false,
+    "status": "sent",
+    "lane": "counter_strike",
+    "duration": 6.0,
+    "receipt": "929e4d3d3bd47231f3e234e60cc659bd8032786c0d6135d7f33c39667e20efa6"
   }
 ]
