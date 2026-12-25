@@ -215,5 +215,19 @@
     "lane": "league_of_legends",
     "duration": 10.5,
     "receipt": "7f1e0fa7645fa636cf8dea5df40603abac4b8e6a3aaa703bac6ff734308389dd"
+  },
+  {
+    "at": "2026-12-25T11:49:14.921795+00:00",
+    "item": "twitch:ObedientHelplessMallardOhMyDog--coi4cbVpk9M01O4",
+    "channel": "x",
+    "game": "counter_strike",
+    "kind": "clip",
+    "creator": "pgl",
+    "opener": "a blind wallbang",
+    "draft": false,
+    "status": "sent",
+    "lane": "counter_strike",
+    "duration": 9.2,
+    "receipt": "e5f3edb88cbb3207223d421cf802fbc320d97dfba6f29556b031ca20df24787c"
   }
 ]
