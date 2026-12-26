@@ -243,5 +243,22 @@
     "lane": "counter_strike",
     "duration": 6.0,
     "receipt": "929e4d3d3bd47231f3e234e60cc659bd8032786c0d6135d7f33c39667e20efa6"
+  },
+  {
+    "at": "2026-12-26T11:47:57.344739+00:00",
+    "item": "twitch:BeautifulProtectiveBarracudaTF2John-4k_yH8JqCJf1sS7_",
+    "channel": "x",
+    "game": "fortnite",
+    "kind": "clip",
+    "creator": "peterbot",
+    "opener": "peterbot finishes his",
+    "draft": false,
+    "status": "sent",
+    "lane": "fortnite_story",
+    "duration": 9.5,
+    "roster_players": [
+      "peterbot"
+    ],
+    "receipt": "51abefaf8533defd3e1fe3cae330a58a78aa92cdf3ac46d2a2f259da86e89cd1"
   }
 ]
