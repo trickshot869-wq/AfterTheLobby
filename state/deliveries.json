@@ -260,5 +260,19 @@
       "peterbot"
     ],
     "receipt": "51abefaf8533defd3e1fe3cae330a58a78aa92cdf3ac46d2a2f259da86e89cd1"
+  },
+  {
+    "at": "2026-12-26T18:02:59.146655+00:00",
+    "item": "twitch:DeterminedInexpensivePelicanImGlitch-X4f23HmG01OhyMtk",
+    "channel": "x",
+    "game": "counter_strike",
+    "kind": "clip",
+    "creator": "pgl",
+    "opener": "latto delivers the",
+    "draft": false,
+    "status": "sent",
+    "lane": "counter_strike",
+    "duration": 18.4,
+    "receipt": "bd9567e80ed04a2e9dd274d6af909115db2cfa420de48208bf53e416d3ace533"
   }
 ]
