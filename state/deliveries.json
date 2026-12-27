@@ -288,5 +288,19 @@
     "lane": "counter_strike",
     "duration": 15,
     "receipt": "b96e454092b0c90fd0728f3782f8a57ccf9d4ddb5aafb29cf2450413b84ca4e5"
+  },
+  {
+    "at": "2026-12-27T17:31:25.498579+00:00",
+    "item": "twitch:ImpossibleBlatantPepperoniAMPTropPunch-ezBLftI6D0asqGab",
+    "channel": "x",
+    "game": "league_of_legends",
+    "kind": "clip",
+    "creator": "caedrel",
+    "opener": "he really did",
+    "draft": false,
+    "status": "sent",
+    "lane": "league_of_legends",
+    "duration": 8.0,
+    "receipt": "5543535d3a5dbde01896c1834e3c76040b6713bf1498b06ab82f983a87091e09"
   }
 ]
