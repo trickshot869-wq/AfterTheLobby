@@ -274,5 +274,19 @@
     "lane": "counter_strike",
     "duration": 18.4,
     "receipt": "bd9567e80ed04a2e9dd274d6af909115db2cfa420de48208bf53e416d3ace533"
+  },
+  {
+    "at": "2026-12-27T14:12:52.783455+00:00",
+    "item": "twitch:CarelessImpossibleSandpiperTF2John-uC1z56oSHpqb_HY1",
+    "channel": "x",
+    "game": "counter_strike",
+    "kind": "clip",
+    "creator": "pgl",
+    "opener": "fallen secures the",
+    "draft": false,
+    "status": "sent",
+    "lane": "counter_strike",
+    "duration": 15,
+    "receipt": "b96e454092b0c90fd0728f3782f8a57ccf9d4ddb5aafb29cf2450413b84ca4e5"
   }
 ]
