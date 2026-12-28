@@ -302,5 +302,22 @@
     "lane": "league_of_legends",
     "duration": 8.0,
     "receipt": "5543535d3a5dbde01896c1834e3c76040b6713bf1498b06ab82f983a87091e09"
+  },
+  {
+    "at": "2026-12-28T10:32:40.632405+00:00",
+    "item": "twitch:AcceptableExpensivePotOneHand-bmfImuyYe5YPAF1D",
+    "channel": "x",
+    "game": "fortnite",
+    "kind": "clip",
+    "creator": "peterbot",
+    "opener": "peterbot explains why",
+    "draft": false,
+    "status": "sent",
+    "lane": "fortnite_story",
+    "duration": 24.0,
+    "roster_players": [
+      "peterbot"
+    ],
+    "receipt": "b8d4355a47877bece83a0ab4878b3575dc00d73093633f79a99ab84449108dfe"
   }
 ]
