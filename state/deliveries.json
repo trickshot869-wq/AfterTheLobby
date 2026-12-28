@@ -319,5 +319,19 @@
       "peterbot"
     ],
     "receipt": "b8d4355a47877bece83a0ab4878b3575dc00d73093633f79a99ab84449108dfe"
+  },
+  {
+    "at": "2026-12-28T19:27:41.214371+00:00",
+    "item": "twitch:PleasantHealthyCrabDerp-Di_2921Actbipbrc",
+    "channel": "x",
+    "game": "league_of_legends",
+    "kind": "clip",
+    "creator": "caedrel",
+    "opener": "ranting over an",
+    "draft": false,
+    "status": "sent",
+    "lane": "league_of_legends",
+    "duration": 24.5,
+    "receipt": "e19a3176c9f066b51b7d92a4f531a9c29cf5364b4f4ebb33e7bade351325b7fe"
   }
 ]
