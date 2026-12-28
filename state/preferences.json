@@ -1,4 +1,12 @@
 {
-  "as_of": "2026-12-21T12:19:15.144396+00:00",
-  "weights": {}
+  "as_of": "2026-12-28T12:23:35.972208+00:00",
+  "weights": {
+    "caption:statement": 1.0,
+    "creator:caedrel": 1.037,
+    "duration:long": 1.012,
+    "duration:short": 0.956,
+    "fortnite_story": 1.056,
+    "hour:12": 1.061,
+    "league_of_legends": 1.037
+  }
 }
