@@ -350,5 +350,19 @@
       "peterbot"
     ],
     "receipt": "8333ee55d6b616b8588119273148c1eb1abc2db035a5b20ebb46dae527b81d18"
+  },
+  {
+    "at": "2026-12-29T19:49:44.542722+00:00",
+    "item": "twitch:PeacefulDeliciousTardigradeJonCarnage-YUI9FzVXj791-xbf",
+    "channel": "x",
+    "game": "counter_strike",
+    "kind": "clip",
+    "creator": "pgl",
+    "opener": "the team lifts",
+    "draft": false,
+    "status": "sent",
+    "lane": "counter_strike",
+    "duration": 12,
+    "receipt": "79d0b616d67964d1b8d456d9eb48c7814bbdfd133820be2f12356874a47ff1f9"
   }
 ]
