@@ -333,5 +333,22 @@
     "lane": "league_of_legends",
     "duration": 24.5,
     "receipt": "e19a3176c9f066b51b7d92a4f531a9c29cf5364b4f4ebb33e7bade351325b7fe"
+  },
+  {
+    "at": "2026-12-29T11:32:53.447685+00:00",
+    "item": "twitch:AnimatedRenownedCrabBlargNaut-aar5fQdaApXe7yZG",
+    "channel": "x",
+    "game": "fortnite",
+    "kind": "clip",
+    "creator": "peterbot",
+    "opener": "peterbot cannot believe",
+    "draft": false,
+    "status": "sent",
+    "lane": "fortnite_story",
+    "duration": 20,
+    "roster_players": [
+      "peterbot"
+    ],
+    "receipt": "8333ee55d6b616b8588119273148c1eb1abc2db035a5b20ebb46dae527b81d18"
   }
 ]
