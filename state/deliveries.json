@@ -364,5 +364,19 @@
     "lane": "counter_strike",
     "duration": 12,
     "receipt": "79d0b616d67964d1b8d456d9eb48c7814bbdfd133820be2f12356874a47ff1f9"
+  },
+  {
+    "at": "2026-12-30T17:55:33.657782+00:00",
+    "item": "twitch:DifferentCoweringFalconPartyTime-TVuci_kWgYARthMS",
+    "channel": "x",
+    "game": "league_of_legends",
+    "kind": "clip",
+    "creator": "caedrel",
+    "opener": "after a brutal",
+    "draft": false,
+    "status": "sent",
+    "lane": "league_of_legends",
+    "duration": 24.0,
+    "receipt": "f18d3522bcf581a61546bfe858dabe9b86af0a4c5041379a69620f7189af9e2c"
   }
 ]
