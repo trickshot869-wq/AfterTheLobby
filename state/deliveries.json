@@ -378,5 +378,19 @@
     "lane": "league_of_legends",
     "duration": 24.0,
     "receipt": "f18d3522bcf581a61546bfe858dabe9b86af0a4c5041379a69620f7189af9e2c"
+  },
+  {
+    "at": "2026-12-30T20:28:31.544402+00:00",
+    "item": "twitch:PhilanthropicTawdryLorisArsonNoSexy-UKzosJ0jZLFBXdp2",
+    "channel": "x",
+    "game": "league_of_legends",
+    "kind": "clip",
+    "creator": "caedrel",
+    "opener": "fnatic was valued",
+    "draft": false,
+    "status": "sent",
+    "lane": "league_of_legends",
+    "duration": 17,
+    "receipt": "9d747b0bc920a725f71b165e404df2f1e95885d0b85ec971889022c14f04e7ec"
   }
 ]
