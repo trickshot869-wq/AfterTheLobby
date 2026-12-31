@@ -392,5 +392,22 @@
     "lane": "league_of_legends",
     "duration": 17,
     "receipt": "9d747b0bc920a725f71b165e404df2f1e95885d0b85ec971889022c14f04e7ec"
+  },
+  {
+    "at": "2026-12-31T18:04:42.772609+00:00",
+    "item": "twitch:LivelyToughRuffNerfBlueBlaster-bBqYE9IBlbM29NVt",
+    "channel": "x",
+    "game": "fortnite",
+    "kind": "clip",
+    "creator": "clix",
+    "opener": "clix runs out",
+    "draft": false,
+    "status": "sent",
+    "lane": "fortnite_story",
+    "duration": 6,
+    "roster_players": [
+      "clix"
+    ],
+    "receipt": "627c6b910632a5bd1a9a3fa425e8520813200f8563fc65918c4089b8414293ff"
   }
 ]
